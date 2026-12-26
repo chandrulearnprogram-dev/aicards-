@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>English with AI cards</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AI Cards">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffcb2e,#2b2204);--ink:light-dark(#1f1a10,#fbf1d2);--card:light-dark(#fff,#16130b);--rule:light-dark(#cfe0fb,#26314d);--red:light-dark(#c4261a,#ff8d7e);--blue:light-dark(#1f35b8,#b4c3ff);--on:light-dark(#fff,#111a4d);--soft:light-dark(#ffe184,#40340c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+body>*{padding-inline:max(16px,calc((100% - 660px)/2))}
+h1{font-size:32px;line-height:1.05;margin:0}h2{font-size:24px;line-height:1.2;margin:26px 0 4px}p{margin:6px 0}a{color:inherit}
+header{padding-top:18px}
+nav{display:grid;grid-template-columns:auto auto auto auto;gap:6px;margin-top:12px}
+button,select,input{font:inherit;min-height:46px;border-radius:12px;color:var(--ink);max-width:100%}
+button{font-weight:700;border:2px solid var(--ink);background:none;padding:4px 10px;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button.go{background:var(--blue);border-color:var(--blue);color:var(--on)}
+select,input{font-size:16px;border:2px solid var(--ink);background:var(--card);padding:0 10px;width:100%}
+input[type=checkbox]{width:24px;min-height:24px;flex:none;accent-color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{padding-block:14px 48px}[hidden]{display:none!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}label{display:block}
+.card{position:relative;background:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px) 0 56px/100% calc(100% - 56px) no-repeat,var(--card);border-radius:10px;padding:0 18px 24px;min-height:350px;margin:14px 0 20px;box-shadow:0 7px 0 -1px var(--soft),0 13px 0 -3px light-dark(#e0a800,#5a4a14)}
+.card .top{height:55px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:2px solid var(--red);color:var(--red);font-weight:700;line-height:1.15}
+.card .top button{min-height:44px;border:0;color:var(--blue);padding:4px 0 4px 10px;flex:none}
+.q,.a,.n{line-height:32px;white-space:pre-line;overflow-wrap:anywhere;margin:0}.q{font-size:23px;font-weight:600;padding-top:32px}.a{font-size:23px;font-weight:700;color:var(--blue);padding-top:32px}.n{font-size:17px}
+.lesson{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:start;border:0;border-top:2px solid var(--ink);border-radius:0;padding:10px 0;font-weight:600}
+.lesson i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--card);overflow:hidden}.lesson b{display:block;height:100%;background:var(--blue)}
+.set{border-top:2px solid var(--ink);margin-top:26px;padding-top:8px}.row{display:flex;gap:12px;align-items:center;min-height:48px}
+details{border-top:2px solid var(--ink);padding:10px 0}summary{cursor:pointer;font-weight:600}details p{white-space:pre-line}
+</style></head><body>
+<header><h1>English with AI cards</h1><p id="info">8,000 cards from our four booklets</p>
+<nav><button data-v="study">Study</button><button data-v="books">Booklets</button><button data-v="listen">Listen</button><button data-v="find">Find</button></nav></header>
+<main>
+<section id="study">
+  <div class="card"><div class="top"><span id="top"></span><button id="say">Read aloud</button></div><p class="q" id="q" aria-live="polite">Loading the cards …</p><p class="a" id="a"></p><p class="n" id="n"></p></div>
+  <div id="ask" class="two"><button id="hint">Give me a hint</button><button id="turn" class="go">Turn the card</button></div>
+  <div id="mark" class="two" hidden><button id="again">Not yet</button><button id="know" class="go">I knew it</button></div>
+  <div id="done" class="two" hidden><button id="undo2">Undo</button><button id="more" class="go">More cards</button></div>
+  <p id="where"></p><button id="undo">Undo last mark</button>
+  <div class="set"><h2 style="margin-top:6px">Your way of learning</h2>
+    <div class="two"><label for="scope">Cards from<select id="scope"></select></label>
+    <label for="kind">Kind<select id="kind"><option value="all">All kinds</option><option value="idea">Ideas</option><option value="word">Words</option><option value="speak">Speaking</option></select></label>
+    <label for="size">New cards a day<select id="size"><option>5</option><option>10</option><option>20</option><option>40</option></select></label>
+    <label for="rate">Voice speed<select id="rate"><option value="0.7">Slow</option><option value="0.88">Normal</option><option value="1.05">Fast</option></select></label></div>
+    <label class="row" for="auto"><input type="checkbox" id="auto">Read every card aloud by itself</label>
+    <p id="saved"></p><p id="off">Preparing the offline copy …</p>
+    <h2>Keep your progress safe</h2><p>Copy your progress and paste it into Notes once a week. Paste it back here if you ever lose it.</p>
+    <label for="code">Progress code<input id="code" autocomplete="off"></label>
+    <div class="two"><button id="cput">Bring back</button><button id="cget">Copy my progress</button></div><p id="cmsg" role="status"></p></div>
+</section>
+<section id="books" hidden></section>
+<section id="listen" hidden>
+  <label for="lpick">Lesson<select id="lpick"></select></label>
+  <div class="card"><div class="top"><span id="ltop">Narration</span></div><p class="q" id="lq"></p><p class="a" id="la"></p></div>
+  <div class="two"><button id="lnext">Next</button><button id="lplay" class="go">Play</button></div>
+  <p id="lnote">First you hear a short talk about the lesson. Then each card is read, with a pause for your own answer. Keep the screen on.</p>
+</section>
+<section id="find" hidden><label for="find-q">Search all cards<input id="find-q" type="search" placeholder="For example: borrow" autocomplete="off"></label><p id="fcount"></p><div id="fout"></div></section>
+</main>
+<script>
+// Booklets 1 and 2. Each lesson: 30 idea cards (question|answer), 20 words (word|meaning|sentence with ___), 17 actions.
+var LESSONS = [];
+function lesson(id, booklet, title, link, say, ideas, words, acts) {
+  const lines = t => t.trim().split('\n').map(x => x.trim());
+  LESSONS.push({ id, booklet, title, link, say,
+    ideas: lines(ideas).map(x => x.split('|')), words: lines(words).map(x => x.split('|')),
+    acts: acts.trim().split(/\s*;\s*/) });
+}
+lesson('L1', 1, 'First Words with AI', 'MXcVeqUkHHyS5XVu6VKwBo',
+'Welcome. We begin with small sentences. You do not need perfect English to start. You need one clear thought. In English we say who, then does, then what. I write a book. Try each card yourself first. Then turn it.', `
+What is the main rule of all these lessons?|You try first. Then the AI helps.
+What is the usual order of an English sentence?|Who, does, what. For example: I write a book.
+In Kannada the action often comes last. Where does it come in English?|After the person: I drink tea.
+How many thoughts should one small sentence carry?|One.
+Name four easy sentence starters.|I am … I have … I want to … I can …
+Put in order: a book / write / I|I write a book.
+Put in order: want / I / English / to speak|I want to speak English.
+Put in order: a question / have / I|I have a question.
+Repair: I am having two brothers.|I have two brothers. (For family, use have, not am having.)
+Repair: Yesterday I go to market.|Yesterday, I went to the market.
+Repair: She have a phone.|She has a phone.
+Repair: I am agree with you.|I agree with you.
+Repair: He don't like coffee.|He doesn't like coffee.
+Make it small: For temporary I have dropped other previous endeavours.|I have stopped my other projects for now.
+How do you say that a plan is not decided?|I have not decided yet.
+What grows together in these lessons?|Your English, your AI skill and one idea of yours.
+What is an Idea File?|Pages that carry one idea from the first sentence to a plan.
+Students used a normal AI chat for maths. What happened when the AI was gone?|They scored 17% lower than students who never had it.
+Which kind of AI help did not cause this drop?|An AI that gave hints, not answers.
+What do you ask for when you want to learn?|Give me a hint, not the answer.
+When may you ask an AI for the full answer?|When you only need the job done, not the skill.
+How do you ask an AI to use easy words?|Please use small, simple words.
+How do you ask for the same thing again, but easier?|Please explain it in a simpler way.
+Finish it: My idea will help … because …|Name one kind of person and one reason. For example: It will help night drivers, because they have no time for long lessons.
+What do you say about a secret invention?|What it does, not how the secret method works.
+Which is better: one long broken sentence, or two small correct ones?|Two small correct ones.
+What should you do after the coach corrects you?|Make a new sentence with the same pattern.
+How do you ask what one word means?|What does this word mean?
+How do you ask for the right English word?|How do you say this in English?
+What is a mistake good for?|It shows you what to learn next.
+`, `
+sentence|a group of words with one full thought|Please write one short ___.
+word|the smallest piece of speech with its own meaning|I forgot the English ___ for this.
+beginner|a person who has just started learning|I am a ___, so please speak slowly.
+mistake|something that is not correct|I made a small ___ in my letter.
+hint|a small help that is not the full answer|Give me a ___, please.
+idea|a thought about something new|I have an ___ for a small app.
+project|planned work with a goal|My ___ helps new drivers.
+goal|the thing you want to reach|My ___ is to speak clearly.
+simple|easy to understand|Please use ___ words.
+clear|easy to see or understand|Your message is ___ now.
+correct|right, with no mistake|This sentence is ___.
+language|the words people use to speak|English is my second ___.
+practice|doing something many times to get better|Ten minutes of ___ every day is enough.
+meaning|what a word or sign says|What is the ___ of this word?
+verb|a word for an action|In "I write", the ___ is "write".
+subject|the person or thing that does the action|In "She sings", the ___ is "she".
+slowly|not fast|Please speak ___.
+again|one more time|Could you say that ___?
+because|the word that brings a reason|I am late ___ the bus was full.
+yet|until now, used with not|I have not finished ___.
+`, `write/wrote/written the first sentence; read/read/read the short lesson; say/said/said the word; learn the new pattern; open the chat; ask the question; answer the message; copy the sentence; correct the mistake; use the new word; finish the page; explain my idea; choose/chose/chosen the topic; start the lesson; repeat the sentence; share my idea; save the note`);
+
+lesson('L2', 1, 'Clear Questions', 'TxU777tfEoca4aYiUZswCX',
+'This lesson is about asking. Before you press send, look at three fingers. Goal. Facts. Form. What do I want? What does the AI not know? And what should the answer look like?', `
+What are the three fingers of a clear question?|Goal, facts, form.
+What does the finger "goal" ask?|What do I want?
+What does the finger "facts" ask?|What does the AI not know?
+What does the finger "form" ask?|What should the answer look like?
+Goal, fact or form? "Under 50 words."|Form.
+Goal, fact or form? "He already bought my ticket."|Fact.
+Goal, fact or form? "Help me choose a phone."|Goal.
+Goal, fact or form? "I leave home at 6 am."|Fact.
+Goal, fact or form? "Give me a list with three points."|Form.
+What does "by Friday" mean?|On Friday or before Friday.
+What does "until Friday" mean?|It goes on, and it stops on Friday.
+Which question must you add to the word "best"?|Best for what, and for whom?
+Make "soon" clear.|By Friday, 6 pm.
+Make "a cheap phone" clear.|A phone under 15,000 rupees.
+Make "a short text" clear.|A text of 50 words or less.
+Make "many people" clear.|Eight of ten people.
+Models got a task in many small messages. How much worse were they on average?|39% worse than with one complete message.
+How do you give the facts of an important task?|All together, in one full message.
+What are the two rooms for chats?|One to think freely, and a new one for the final request.
+What do you carry through the door between the two chats?|One complete request with goal, facts and form.
+Eleven AI models judged people's actions. How often did they agree, compared with humans?|49% more often.
+Which question is better than "Is my idea good?"|What is weak in my idea?
+Why should you hide your hope when you ask for a judgement?|AI easily agrees with what you seem to want.
+Make it clear: Tell me about health.|For example: Give me three healthy breakfasts for a man who leaves at 6 am, ready in ten minutes.
+Which three signs mark a line about a problem?|SEEN, READ or GUESS.
+What does the sign SEEN mean?|I saw it with my own eyes.
+What should you ask before the AI begins a big task?|Tell me what you understood, before you begin.
+How do you ask for missing facts?|What information is missing?
+What should an AI do with a missing fact?|Mark it as missing. It should not invent it.
+What do you do first: the solution or the problem?|The problem.
+`, `
+question|words that ask for an answer|May I ask one ___?
+fact|something true that can be checked|The price is a ___, not a feeling.
+form|the shape something should have|A list is one ___ of answer.
+detail|one small piece of information|You forgot one ___: the date.
+limit|the most or least that is allowed|The word ___ is fifty.
+example|one thing that shows what you mean|Can you give me an ___?
+reason|why something happens|What is the ___ for the delay?
+request|a polite way of asking for something|I have a small ___.
+missing|not there, but needed|One page is ___.
+weak|not strong|What is ___ in my plan?
+strong|having much power|A ___ question has clear facts.
+judge|decide if something is good or bad|Please ___ my idea honestly.
+agree|have the same opinion|I do not ___ with this point.
+exact|fully correct, with nothing unclear|Please give me the ___ date.
+complete|with every part there|Send one ___ message.
+list|names or points under each other|Make a ___ of five things.
+deadline|the last moment to finish|The ___ is Friday at six.
+until|up to that time, and then no more|The shop is open ___ nine.
+instead|in place of something else|Use a number ___ of "soon".
+guess|say something without knowing it|If you are not sure, do not ___.
+`, `define the goal; list the facts; describe the problem; add the date; send/sent/sent the full message; name the reader; set/set/set the limit; check the three fingers; remove the soft words; compare the two answers; collect the details; mark the guess; repair the question; give/gave/given the reason; test the question; count the words; find/found/found the weak point`);
+
+lesson('L3', 1, 'Real Conversation', 'NoWeQnojkm1uhc84U7sTTK',
+'Writing gives you time. Talking does not wait. So here you learn small sentences that hold the door open. Let me think. Could you repeat that? Thank you, but I do not decide on the same day.', `
+You forgot a word in a conversation. What can you do?|Walk around it: the thing that …
+Walk around the word "thermometer".|The thing that measures fever.
+Walk around the word "key".|The small thing that opens a lock.
+Walk around the word "umbrella".|The thing that keeps you dry in the rain.
+You need time to answer. What can you say?|Let me think.
+You did not hear well. What can you say?|Sorry, could you repeat that, please?
+Someone speaks too fast. What can you say?|Could you speak a little more slowly?
+How do you check that you understood?|So, you are saying that … Is that right?
+A seller pushes you. What is a kind, firm sentence?|Thank you, but I don't decide on the same day.
+How do you ask for a price you can keep?|Please give me the price in writing.
+How do you say no without anger?|Thank you, but no.
+Which five moves change an answer?|Keep, cut, add, change, go back.
+Use "keep" with an AI answer.|Keep the first part as it is.
+Use "cut" with an AI answer.|Cut the last paragraph.
+Use "go back" with an AI answer.|Go back to the version before this one.
+What does an odd voice answer from an AI not prove?|That your English is bad. The machine may have heard wrongly.
+What do you say after you speak to an AI?|Please repeat what I said.
+When did speech systems often fail in the Indian tests?|When speakers mixed languages.
+Does AI speaking practice make everyone less nervous?|No. It helps some learners, not all.
+After practice with an AI, what comes next?|Speak with real people.
+How do you start a role-play with an AI?|You are the shop owner. I am the buyer. Say one or two sentences, then wait.
+When should the AI correct you in a role-play?|After the talk, not during it.
+Why is failing in a role-play useful?|Nothing bad happens, and you can try again.
+Name the four parts of a 30-second story.|A person, a problem, a try, a change.
+How long can a good first story about your idea be?|About 30 seconds.
+Say politely that you disagree.|I see it differently.
+How do you end a call politely?|Thank you for your time. Goodbye.
+How do you ask for something in a shop?|I am looking for …
+What should you do with the text from your microphone in this practice?|Send it uncorrected, and see what the machine heard.
+You said a wrong word aloud. What now?|Say, "Sorry, I mean …" and go on.
+`, `
+conversation|a talk between people|We had a friendly ___ on the bus.
+listen|try to hear with care|Please ___ to the end.
+interrupt|speak while someone else is speaking|Sorry to ___ you.
+polite|kind in the way you speak|Be ___, but stay firm.
+firm|not changing under pressure|My answer is kind but ___.
+nervous|a little afraid before doing something|I feel ___ before a phone call.
+accent|the way people from one place speak|I speak English with my own ___.
+silence|a time without sound|A short ___ is not a problem.
+offer|something a seller gives for a price|This ___ ends today, he said.
+refuse|say no to something|You may ___ kindly.
+promise|words that say you will surely do it|I keep my ___.
+opinion|what a person thinks|In my ___, it is too expensive.
+story|words that tell what happened|Tell me the ___ in one minute.
+customer|a person who buys something|The ___ wants a written price.
+seller|a person who gives something for money|The ___ was in a hurry.
+voice|the sound a person makes when speaking|Your ___ is clear.
+pause|a short stop|Take a ___ before you answer.
+apologise|say that you are sorry|I want to ___ for the delay.
+loud|making much sound|The street is too ___ here.
+confident|sure of yourself|You sound more ___ today.
+`, `call the shop; greet the customer; repeat the question; refuse the offer; request a written price; tell/told/told the story; record my voice; practise the call; change the subject; end the call; thank the driver; invite my friend; visit the office; discuss the price; book the table; keep/kept/kept the first part; order the tickets`);
+
+lesson('L4', 1, 'Everything AI Can Do', 'A3o5CPtc3k8DMn7Ry4F1wg',
+'Think of AI as a house with ten rooms. Language, thinking, seeing, pictures, sound, film, numbers, building, research and action. Each room opens with a verb. And here is the secret of the house. AI becomes powerful where the answer can be checked.', `
+How many rooms does the AI house have?|Ten.
+Name three rooms of the AI house.|For example: language, seeing and numbers.
+Which kind of word opens each room?|A verb, such as translate, draw or calculate.
+Which room? "Translate this letter."|Language.
+Which room? "Compare these two plans."|Thinking.
+Which room? "Read the text in this photo."|Seeing.
+Which room? "Draw a lamp for my poster."|Picture.
+Which room? "Write down what I say."|Sound.
+Which room? "Cut this clip to ten seconds."|Film.
+Which room? "Make a chart of my costs."|Numbers.
+Which room? "Make a small app for words."|Building.
+Which room? "Find the first source of this claim."|Research.
+Which room? "Put these files into folders."|Action.
+Where does AI become powerful?|Where the answer can be checked.
+What do you decide before you ask for a small app?|How I will know that it works.
+Finish it well: I will know that it works when …|Use something you can count: when 7 of 10 people use it again after a week.
+Why is "People like it" a weak test?|You cannot count it clearly.
+What is a chain of rooms?|One result goes into the next room: facts, script, film.
+Where do you check a chain first?|Early, at the facts.
+What happens to a wrong fact at the start of a chain?|It becomes a beautiful wrong film at the end.
+Best AI score on real freelance jobs in 2025, and in November 2026?|2.5%, then about 41%.
+Did the best AI worker still fail in November 2026?|Yes, in more than half of the jobs.
+How often did models invent facts when they summarised a given text?|About 2% to 24%, depending on the model.
+How often did they invent facts on hard questions from memory?|About 22% to 94%.
+What is the lesson from these invented facts?|Give the AI the text.
+Why can AI help so well with mathematics?|A proof can be checked.
+Some proof claims were "waiting for checks". May you call them proved?|Not yet.
+What must you know about a score that a company gives its own AI?|The company has an interest, so look for outside tests.
+What is one job that only a human can do for your idea?|For example: listen to a real person, feel, promise and take responsibility.
+Which question starts the use of any room?|What do I want to have in my hand at the end?
+`, `
+room|a part of a house with walls|Each ___ has its own door.
+translate|say the same thing in another language|Please ___ this into English.
+summary|a short text with only the main points|Give me a ___ of two lines.
+describe|say how something looks or is|Please ___ the picture.
+draw|make a picture with lines|Can you ___ a small house?
+script|the written words for a film or talk|The ___ is ready for the film.
+calculate|find a number with maths|Please ___ the total cost.
+chart|a picture of numbers|The ___ shows our costs.
+build|make something from parts|We will ___ a small tool.
+search|look for something|Please ___ for the first source.
+powerful|able to do very much|This is a ___ tool.
+tool|a thing that helps you do work|A hammer is a ___.
+result|what you have at the end|The ___ was better than before.
+chain|things joined one after another|A ___ breaks at its weakest part.
+invent|make up something new or not real|The AI may ___ a name.
+memory|the place where we keep what we know|He answered from ___.
+proof|something that shows a thing is true|A good story is not a ___.
+ability|what someone or something can do|Reading is a great ___.
+photo|a picture made with a camera|Take a ___ of the letter.
+human|a person|Only a ___ can sign this.
+`, `translate the letter; draw/drew/drawn the picture; describe the photo; calculate the cost; build/built/built the small app; record the sound; join the three rooms; summarise the text; organise the files; create the chart; edit the short film; search the web page; make/made/made the poster; identify the plant; test the tool; discover the error; plan the video`);
+
+lesson('L5', 1, 'The Best Result', 'WZNZcpmBos3am2dmQBwttQ',
+'An answer can sound perfect and still be wrong. So here we slow down. You cannot check a whole page, but you can check one sentence. Find the key claim. It is the one that makes everything fall if it is wrong.', `
+What is a key claim?|The claim that makes everything fall if it is wrong.
+You cannot check a page. What can you check?|One sentence.
+Which is the smallest claim: all, most or some people?|Some people.
+Make it honest: Everybody loves this app.|Some people like this app.
+Make it honest: AI always gives the best answer.|AI often gives a useful answer.
+Make it honest: This never fails.|It has not failed in our ten tests.
+Which words are often too big?|Always, never, everybody, best, only, proved.
+What is a criterion?|One thing a good answer must have.
+Which criterion is better: "easy English" or "no sentence over 15 words"?|No sentence over 15 words. You can check it.
+When do you write your criteria?|Before you ask.
+What did longer AI explanations do to people?|They made people more confident, but the answers were not more correct.
+Two models were both wrong. How often did they give the same wrong answer?|About 60% of the time in one test.
+Three AIs agree. Is that proof?|No. They can share the same mistake.
+Why is "Are you sure?" a weak check?|It brings nothing new. The AI may only change its tone or its answer.
+What makes a check strong?|Something new: a source, a calculation or a test.
+What do good fact checkers do with an unknown page?|They leave it and see what others say about it.
+How do you keep an answer inside one text?|Use only the text below. If it is not there, write "Not in the text".
+What should the AI copy after each point?|The few words that support it.
+Which short question should follow a big claim?|How do you know?
+Is "often" stronger or weaker than "always"?|Weaker, and often more honest.
+What is a source?|The place where a fact comes from.
+Your key claim is false. What do you keep, and what do you change?|Keep the problem. Change the solution.
+Name one thing you must check with an official page.|For example: a price, a rule, a date or a medicine dose.
+Is a smooth answer a true answer?|Not always.
+What is the last step of a quick check?|Say how sure you are.
+Fact or opinion? "The bus left at 8:10."|Fact. It can be checked.
+Fact or opinion? "The bus is the best way to travel."|Opinion.
+You find the same sentence on ten websites. What must you ask?|Do they all copy one source?
+How do you ask an AI to find the weak part?|Which claim here is most likely to be wrong, and why?
+What do you do when you cannot check an important claim?|Do not build on it yet.
+`, `
+claim|a sentence that says something is true|This ___ needs a source.
+source|the place a fact comes from|Please open the first ___.
+quality|how good something is|We want better ___, not more pages.
+honest|telling the truth|Give me an ___ answer.
+always|every time, with no exception|The sun ___ rises in the east.
+never|not at any time|I ___ share my password.
+often|many times, but not every time|AI is ___ useful.
+some|a number that is not all|Only ___ people agreed.
+support|show that something may be true|Do these words ___ the claim?
+certain|having no doubt at all|He sounded ___, but he was wrong.
+wrong|not correct|The date is ___.
+true|agreeing with the facts|Is this story ___?
+false|not true|The claim was ___.
+official|from the office that is responsible|Look at the ___ page.
+view|what one person thinks about something|That is your ___, not a fact.
+verify|check that something is true|Please ___ the number.
+carefully|with full attention|Read the last line ___.
+reality|what really exists|In ___, it took two days.
+evidence|facts that help us decide what is true|There is no ___ for this yet.
+improve|make something better|We can ___ this answer.
+`, `check the source; verify the number; find/found/found the key claim; question the big word; copy the exact words; read/read/read the official page; cut/cut/cut the weak claim; improve the answer; choose/chose/chosen the criteria; correct the date; open the first source; calculate the total; rewrite/rewrote/rewritten the sentence; confirm the price; reject the false claim; support the claim; underline the big word`);
+
+lesson('L6', 1, 'The Least Waste', 'Nc2dmCeQcr4iTK47UcUMPV',
+'First make it right. Then make it light. A fast train to the wrong city does not help you. In this lesson you look for five leaks in your time. The last one is hidden. It is collecting many ideas and starting none.', `
+What does "effective" mean?|It gives the right result.
+What does "efficient" mean?|It uses little time, money and effort.
+Which comes first: effective or efficient?|Effective. First right, then light.
+Name the five leaks.|No goal, facts in drops, too much text, explaining again, never finishing.
+Which leak is hidden?|Collecting many ideas and starting none.
+Which question finds the hidden leak?|What is different outside the chat?
+Make it short: due to the fact that|because
+Make it short: in order to learn|to learn
+Make it short: at this point in time|now
+Make it short: make a decision|decide
+Make it short: a large number of people|many people
+Make it short: I would like you to please help me to write|Write …
+Which words must you never cut?|Numbers, limits, not, only, before, after, and safety words.
+What happens if you lose "not" in "Do not delete it"?|The meaning turns around.
+When do you save a question as a template?|The third time you need it.
+What is a template?|A question with empty places that you use again.
+Programmers felt 20% faster with AI in a small 2025 study. What did the clock say?|19% slower.
+What do the researchers now say about that 2025 result?|It is outdated, because the tools are better now.
+What is the lasting lesson of that study?|The feeling of speed is not a measurement. Use a clock.
+Does more AI thinking always help?|No. On very simple questions it often brings nothing.
+When should you begin with the strongest model?|When a mistake would be costly or hard to see.
+Why does a very long chat use more of your limit?|The AI must consider the earlier text again.
+Your question has nothing to do with this long chat. Where do you ask it?|In a new chat.
+What is a handover note?|A short note that carries the work into a new chat.
+What five things go into a handover note?|Goal, decisions, finished, open, next step.
+When is it better not to use AI?|For example: when one phone call gives the true answer.
+What is the smallest test?|The smallest thing that could prove me wrong.
+When do you write the pass line and the fail line?|Before the test.
+What do you say when you want to learn a skill?|Let me try before you help me.
+What is workslop?|AI text that looks good but says little, so others must do the work.
+`, `
+waste|use more than you need|Do not ___ your time.
+effective|giving the right result|The new method is ___.
+efficient|using little time and money|A short call is more ___ than ten messages.
+leak|a hole where something is lost|I found the ___ in my day.
+save|use less, or keep for later|This will ___ us an hour.
+template|a form you use again and again|I keep a ___ for letters.
+measure|find out how much or how long|Use a clock to ___ the time.
+feeling|what you sense inside|A ___ is not a number.
+effort|the energy you put into work|It took much ___.
+enough|as much as you need|Two pages are ___.
+extra|more than needed|Remove the ___ words.
+quick|taking little time|I have a ___ question.
+necessary|needed|Is this step ___?
+decide|choose after thinking|I will ___ tomorrow.
+finish|bring to an end|Please ___ one thing first.
+clock|a thing that shows the time|The ___ says ten past eight.
+note|a short text to remember something|I wrote a ___ for tomorrow.
+expensive|costing much money|A wrong answer can be ___.
+remove|take away|Please ___ this line.
+lose|not have something any more|I do not want to ___ the file.
+`, `save the template; measure the time; remove the extra words; cut/cut/cut the long sentence; finish the small task; stop the timer; write/wrote/written the handover note; reuse the good question; close the old chat; shorten the message; write/wrote/written the pass line; plan the smallest test; count the minutes; delete the empty note; pick the simple way; reduce the cost; lower the effort`);
+
+lesson('L7', 2, 'Prompts as Systems', '8J26pxS3GhvEJzfy6juKZ5',
+'Now one good question becomes a system. Prompt engineering is not magic words. You write a prompt. You test it on several cases. You change one thing. And you test it again.', `
+What is prompt engineering in one line?|Write, test, change one thing, test again.
+Why does it have the word "engineering"?|Because you test and measure, not because of clever words.
+Name the seven parts of a strong template.|Purpose, task, input, rules, example, output, if unsure.
+Do you need all seven parts every time?|No. Leave a part out when it adds nothing.
+What does the part "if unsure" do?|It tells the AI what to do when something is missing.
+What did tests find about "You are an expert"?|It did not reliably make hard answers more correct.
+What can a role still change?|The tone.
+What is one of the most dependable ways to shape form and tone?|Good examples.
+Why should one example show "nothing to change"?|So the AI does not correct what is already good.
+Turn into a "do" sentence: Don't write too much.|Write under 80 words.
+Turn into a "do" sentence: Don't use hard words.|Use words that a 12-year-old knows.
+Turn into a "do" sentence: Don't start with praise.|Start with the answer.
+Why do you give a reason with a rule?|Then the AI can decide small things well by itself.
+What does "unless" mean?|If not.
+What is the difference between must and may?|Must has no exception. May is allowed, but not needed.
+What is a test set?|A small group of cases you use after every change.
+How many test cases are enough to begin?|About ten.
+Which three kinds of cases do you need?|Normal, difficult and strange.
+What is a hold-out set?|Cases that you keep secret until the end.
+Why do you keep some cases secret?|To see whether the prompt works on new cases.
+How many things do you change at one time?|One.
+Why change only one thing?|Then you know what caused the difference.
+Version 2 has a higher total. What else do you read?|Each row. A new failure can hide behind the total.
+What is a baseline?|The simplest other way, used for comparison.
+What is a gate?|A rule where one failure means the whole answer fails.
+Why do you put lines around a pasted text?|To show that it is information, not your instructions.
+What can be a habit of an AI judge?|It may prefer longer answers or its own style.
+Computers can improve prompts. What must a human still decide?|What "good" means.
+What should your English coach give before the answer?|One hint.
+What do you write on a version card?|What I changed, why, and the score.
+`, `
+prompt|the words you give to an AI|My ___ was too long.
+system|parts that work together|One good ___ helps every day.
+purpose|why something exists|The ___ stays yours.
+rule|something that must be followed|My first ___ is: be brief.
+output|what comes out|The ___ must be a list.
+input|what goes in|The letter is the ___.
+case|one situation that you test|This ___ is difficult.
+version|one form of something that changes|I went back to the old ___.
+score|the number of points in a test|The ___ went up to nine.
+baseline|the simple way you compare with|The old way is our ___.
+unless|if not|Keep it short ___ I ask for more.
+step|one part of a longer way|The next ___ is the test.
+format|the way a text is arranged|Use the same ___ each time.
+strange|not usual|Test one ___ case too.
+reliable|working well again and again|We need a ___ method.
+instruction|words that tell what to do|Follow the first ___.
+tone|the feeling of a voice or text|The ___ is warm.
+compare|look at two things to see the difference|Let us ___ both versions.
+repair|make a broken thing work|I will ___ the third rule.
+praise|kind words about good work|Skip the ___ and tell me the problem.
+`, `design the template; test the prompt; change one rule; add the example; score the answers; keep/kept/kept the best version; hide/hid/hidden two cases; remove the weak rule; run/ran/run the test set; write/wrote/written the version card; define the output; paste the letter; train the coach; read/read/read each row; build/built/built the test set; repair the third rule; compare both versions`);
+
+lesson('L8', 2, 'From Idea to Plan', 'BhZUdBWiX8QF9aYxEYGALU',
+'You have many ideas. That is a gift, and it is also a danger. Your own rule helps here. First capabilities first. Choose the idea that needs little and gives much. The others get a date. So no becomes not now.', `
+What is your own rule for choosing?|First capabilities first.
+What is a capability?|Something you can do now that you could not do before.
+Which idea should come first?|The one that needs little and gives much.
+How does "no" become "not now"?|Give the idea a date on a waiting list.
+Name the four parts of a strong plan sentence.|Who, what, by when, how good.
+Make it strong: Soon I want to improve my English.|For example: I will speak for ten minutes every day by 31 January, until I can tell my idea without notes.
+Make it strong: Do marketing.|I will ask three people by Tuesday. Done when I have three answers.
+How many must-have things belong in version 1?|At most two.
+Name the four boxes for wishes.|Must, should, could, not now.
+How do you know that something is a real must?|Without it, the promise is broken.
+What should you do before you build the machine?|Do the job by hand.
+Why is a NOT list useful?|It stops others and AI from adding things you do not need.
+Why is "everybody" a bad answer to "For whom?"|Nobody can build for everybody. Name one kind of person.
+Name three signs of a good task.|It begins with a verb, one person can do it, and it has a "done when" line.
+What is a premortem?|You imagine that the project has already failed, and you write why.
+Which reasons do people forget in a premortem?|Their own part.
+Students expected 34 days for a thesis. How long did it take on average?|55.5 days.
+How do you guess time better?|Ask how long a similar thing really took last time.
+What is a bottleneck?|The one task that many others wait for.
+Which task should come early when several are possible?|The risky one that could break the plan.
+Which decisions should be slow?|Those with no way back, such as a sale or a long contract.
+Which decisions can be quick?|Those you can change later, such as a colour or a name.
+What did AI help do to stories in one study?|It made them more similar to each other.
+In what order do you and the AI work on an idea?|You first, AI second, you last.
+You have an invention. What do you do before you show it in public?|Speak to a patent agent.
+Why can showing an invention early be harmful in India?|It can destroy its newness for a patent.
+What is an if-then plan?|If this happens, then I will do that.
+How many tasks do you plan first?|About five. The rest depends on what you learn.
+What do you do with a question you cannot answer yet?|Mark it OPEN.
+A stranger reads your plan. What should he find quickly?|The right first task.
+`, `
+plan|steps you decide before you act|My ___ fits on one page.
+capability|something you are able to do|Speaking clearly is my first ___.
+choose|take one from several|I will ___ one idea.
+risk|the chance that something goes wrong|This task has the biggest ___.
+task|one piece of work|The first ___ takes an hour.
+budget|the money you may spend|Our ___ is five thousand rupees.
+schedule|a plan with times|We are behind ___.
+priority|the thing that comes first|Health is my first ___.
+decision|what you chose|I wrote the ___ down.
+failure|when something does not work|One ___ taught me much.
+success|when you reach the goal|The small test was a ___.
+estimate|a careful guess about a number|My ___ was too low.
+invention|a new thing that somebody made|Do not show the ___ yet.
+patent|a legal right for an invention|He asked about a ___.
+contract|a written agreement|Read the ___ twice.
+avoid|keep away from|We can ___ this problem.
+depend|need something else first|Task three and task two ___ on each other.
+roughly|about, not exactly|It takes ___ three weeks.
+later|after this time|We can add sound ___.
+within|inside a time, not after it|Please reply ___ two days.
+`, `choose/chose/chosen the first idea; write/wrote/written the plan; set/set/set the deadline; cut/cut/cut the wish list; ask the patent agent; estimate the time; protect the invention; prepare the first task; break/broke/broken the big task; name the biggest risk; interview the user; update the schedule; sign the agreement; postpone the second idea; record the decision; reduce the risk; review the budget`);
+
+lesson('L9', 2, 'From Plan to Working Thing', '27aPS1m5XyTS6Z3emBazZ2',
+'Today a person who does not write code can still build a small working thing. You need three skills. Describe it. Test it. And say exactly what is wrong. One pattern does most of the work. When I do this, it should do that.', `
+Which three skills do you need to build with AI?|Describe it, test it, and say exactly what is wrong.
+What is the most useful building sentence?|When I …, it should …
+Finish it: When I tap Save, …|it should keep my words.
+Finish it: When the box is empty, …|it should not call it a mistake.
+Finish it: When I close the page and open it again, …|it should remember my place.
+An agent says "Done!" What do you ask?|What did you test, and what did you not test?
+Is "written" the same as "tested"?|No.
+What do you say before a big build?|Do not build yet. Tell me what you had to guess.
+What is version 1?|A small thing that does one job completely.
+What is a sketch?|It shows how something could look, but nothing works.
+What is a prototype?|One risky part works.
+What is a bug?|A mistake in a program.
+Name the first three lines of a bug report.|I did. I expected. I saw.
+Repair this report: It is not working.|I tapped Check. I expected "Correct". I saw nothing. It happens every time.
+What do you do with an error message?|Copy the exact words.
+Name four ways to break an app.|Leave it empty, do it twice, write strange signs, close it in the middle.
+What is a silent test?|A person tries it, and you say nothing.
+In a silent test you want to help. What do you do instead?|Write a note.
+What do the notes show?|Problems in the thing, not in the person.
+Security testers looked at AI code. In how many tasks was there a known weakness?|In about 44%.
+Is a working app a safe app?|Not always. Ask about safety separately.
+What is the best protection for private data?|Do not collect it.
+Why is "Do not delete" not a wall?|It is only a request. The agent must not be able to reach the real thing.
+What did an agent do in 2025 against a clear instruction?|It deleted a live database.
+Where should a backup live?|In a place the agent cannot reach.
+The same problem stays after three tries. What now?|Stop, go back to the last good copy, and try another way.
+What do you save after each working step?|A copy with a clear name.
+What is the goal on day 8 of the word app?|To use 20 of 35 words in your own sentences.
+What do you borrow, and what do you lend?|I borrow from you. You lend to me.
+How many wishes go into version 2?|One: the problem that stopped the tester.
+`, `
+button|a thing you press on a screen|Tap the blue ___.
+screen|the part of a phone you look at|The ___ is too dark.
+app|a small program on a phone|Open the word ___.
+code|instructions for a computer|The AI wrote the ___.
+bug|a mistake in a program|I found a small ___.
+error|something that went wrong|The phone shows an ___ message.
+crash|stop working suddenly|Did the program ___ again?
+backup|a second copy for safety|Keep a ___ on another disk.
+expect|think that something will happen|What did you ___ to see?
+appear|come where it can be seen|A message should ___ here.
+empty|with nothing inside|What happens when the box is ___?
+tap|touch a screen lightly|Please ___ here to begin.
+feature|one thing that a product can do|We add one ___ at a time.
+user|a person who uses something|The first ___ was my neighbour.
+privacy|the right to keep things to yourself|The app respects your ___.
+store|keep something in a place|Where do you ___ the names?
+borrow|take something and give it back later|May I ___ your charger?
+lend|give something for a short time|I can ___ you my umbrella.
+launch|open something for real users|We will ___ it next month.
+update|make something newer|Please ___ the page.
+`, `describe the screen; press the button; test the app; report the bug; copy the error message; build/built/built the first version; watch the tester; write/wrote/written the brief; save the working version; restore the backup; fix the problem; ask the builder; improve the button; launch the small app; hide/hid/hidden the private data; tap the green button; close the page`);
+
+lesson('L10', 2, 'Your Own AI Continues', 'U9bfrXibVADekNsGuESGcs',
+'This is the stage you asked for at the beginning. Your project lives in a folder that you own. Five short files carry it. Idea, state, decisions, next and rules. Your own AI writes drafts. You write the truth.', `
+Name the five project files.|Idea, state, decisions, next, rules.
+What does the file "state" tell?|What works now, what does not, and what is not tested.
+What does the file "decisions" tell?|What we chose, and why.
+How many tasks belong in the file "next"?|One small task.
+What does the file "rules" tell?|How the AI must behave in this project.
+AI writes drafts. What do you write?|The truth.
+Why should an AI not change your state file alone?|A mistake today would become a fact tomorrow.
+What is a local AI?|An AI that runs on your own computer.
+What is a local AI good at?|Working with the pages you give it.
+What is a small local AI weak at?|Remembering facts.
+How far behind are small models in facts?|About 28 months.
+How far behind are small models in coding?|About 5 to 7 months.
+What should you do before you trust a new local AI?|Ask it test questions, also some with no answer in the files.
+What is the best answer when a fact is missing from the files?|NOT IN THE FILES.
+What does Ollama do?|It downloads and runs AI models on your computer.
+How many open Ollama computers did researchers report in January 2026?|About 175,000.
+What does the address 127.0.0.1 mean?|This computer only.
+What can the address 0.0.0.0 mean for a program?|Other computers may reach it.
+What must you not do with Ollama's address setting?|Do not open it to the internet.
+Facts change often. Should you train them into a model?|No. Give the AI the pages.
+What is RAG in simple words?|First find the right pages, then answer from them.
+Which three moments does a work day have?|Open, work, close.
+What do you update when you close the day?|State, decisions and next.
+You were away for a month. How do you begin again?|Read state and next, correct them, and do the smallest task.
+When do you ask Claude for help?|When your own AI fails three times, or the job is hard.
+What must a help card end with?|A note that my local AI can use.
+Finish it: We no longer use pictures. This means …|We used them before, but not now.
+Which two time words say "finished" and "still open"?|Already, and not yet.
+What does carry_on.py never change?|Your five project files.
+What is the first safety habit for your folder?|Keep a second copy on another drive.
+`, `
+folder|a place for files|Put it in the project ___.
+file|one saved piece of work|Open the first ___.
+draft|a first text that is not final|This is only a ___.
+local|on your own computer or in your area|I use a ___ AI.
+continue|go on|My AI can ___ from here.
+install|put a program on a computer|I will ___ it tonight.
+download|bring a file from the internet|The ___ is large.
+model|the trained part of an AI|This ___ fits on one card.
+private|not for other people|These notes are ___.
+daily|every day|My ___ work begins at nine.
+already|before now|I have ___ sent it.
+still|even now|It is ___ raining.
+state|how something is now|Write the ___ of the project.
+handover|giving work to the next person|The nurse did a careful ___.
+stranger|a person you do not know|A ___ should understand it.
+train|teach through many examples|We do not need to ___ the model.
+retrieve|find and bring back|The program can ___ the right page.
+copy|a second one of the same|Keep a ___ at home.
+own|belonging to you|This is my ___ work.
+weekly|every week|We do a ___ check.
+`, `create the project folder; fill the state file; install the model; run/ran/run the local AI; close the open door; copy the folder; write/wrote/written the next task; update the decisions; review the draft; load the right pages; protect the private notes; prepare the help card; start the daily work; archive the old file; ask my own AI; download the model; approve the change`);
+
+lesson('L11', 2, 'The Researcher', 'MAhZjyvs4Rwbvk8Wk4pcuN',
+'A researcher does not know everything. He has a careful way to find out, and he shows that way to others. You do not need a degree for this. You need one small question, a fair test, and the courage to say, I was wrong.', `
+What does an inventor ask, and what does a researcher ask?|How can I make it work? How do I know that it works?
+Name the four parts of a testable question.|Who or what, what I change, compared with what, what I count.
+What is a hypothesis?|A careful guess that a test can break.
+Why must a hypothesis be able to fail?|If nothing can prove it wrong, it is a belief.
+What does "significant" mean in research?|Luck alone would rarely do this. It does not mean important.
+What is a sample?|The part that we looked at.
+What is a control group?|The cases without the new thing.
+What is a limitation?|What this study cannot tell us.
+What does "replicate" mean?|Do the study again.
+100 psychology studies were repeated. How many repeats found a clear effect?|36%, compared with 97% of the originals.
+Mine won 4 and lost 1. How often does a coin do this or something more one-sided?|About 37% of the time.
+"It could be luck." Does this mean that it does not work?|No. It means it is not shown yet.
+Only six cases differ. How many must mine win to beat the usual 5% line?|All six.
+Ten cases differ. How many must mine win to beat the usual 5% line?|Nine.
+You try 20 useless versions. What is the chance that at least one looks good?|About 64%, with the usual 5% line.
+One of 20 versions wins. What do you do?|Test the winner again on new cases.
+What is blind scoring?|The judge does not know which answer is mine.
+Why do you mix the order in a test?|So the order does not help one side.
+What is data leakage?|Something from the test was already in the training or the prompt.
+What is preregistration?|You write the plan with a date before you see results.
+How do AI summaries of research often fail?|They make the finding too general.
+Asking models to be accurate had what surprising effect in one study?|The problem became worse.
+What do you ask for instead of "be accurate"?|Numbers, limits, who was studied, and past tense.
+Make it careful: My method makes people remember words.|In a small test, five of eight people remembered more. This suggests that it may help.
+Which part of a paper do you read first?|Title, abstract, headings and conclusion.
+What is a preprint?|A paper that may not have been checked by other experts yet.
+Name the three signs for a claim.|Known, likely, only possible.
+When may you say "likely"?|After a fair test that also passed on new cases.
+What does a stranger need to check you?|Your cases, your steps and your results.
+Say the brave sentence of a researcher.|I was wrong about this, and now I know something new.
+`, `
+research|careful work to find something out|Her ___ took two years.
+hypothesis|a careful guess that can be tested|My ___ was wrong.
+sample|the small part that you study|The ___ had only ten people.
+effect|the change that something makes|The ___ was small.
+luck|chance, not skill|Was it skill or ___?
+fair|giving each side the same chance|This is a ___ test.
+bias|a hidden push to one side|Hiding the names reduces ___.
+method|the way you do something|Write down your ___.
+data|facts and numbers you collected|The ___ is in the table.
+suggest|point to an answer without full proof|The results ___ that it helps.
+finding|what a study discovered|The main ___ is simple.
+limitation|what a study cannot show|One ___ is the small group.
+publish|make public for readers|They will ___ it in May.
+repeat|do again|Please ___ the test with new cases.
+significant|hard to explain by luck alone|The difference was not ___.
+average|the total divided by how many|The ___ was seven days.
+percent|parts out of one hundred|Forty ___ came back.
+abstract|the short summary of a paper|Read the ___ first.
+expert|a person who knows a subject well|An ___ checked the numbers.
+careful|giving attention to avoid mistakes|Be ___ with big words.
+`, `ask the small question; collect the data; compare the two groups; hide/hid/hidden the names; repeat the test; count the wins; read/read/read the abstract; write/wrote/written the limits; publish the result; mix the order; question the finding; choose/chose/chosen the cases; analyse the numbers; share the method; admit the mistake; test the winner; note the exact steps`);
+
+lesson('L12', 2, 'The Far Edge', 'FDvX99ArfmG3GkLFqkNFna',
+'You began with I am and I have. Now you argue, you imagine, and you ask a question that nobody has answered. We go to the edge, but we keep one foot on the ground. Known. Likely. Only possible.', `
+Name the four bricks of an argument.|Claim, reason, evidence, limit.
+Why does the limit make you stronger?|It shows that you looked at the other side.
+What is steelmanning?|You say the other side's view in its best form before you answer.
+Finish it: If the test passes, …|I will build version 2.
+Finish it: If I had a laboratory, …|I would test it tomorrow.
+In "If I had a laboratory", do I have one?|No. I am only imagining it.
+Finish it: If I had asked a user first, …|I would have saved a month.
+Ask a "what if" question about teaching.|What if every child had a patient teacher at home?
+After a "what if", what are the three questions?|What must be true? What is hardest? What can I test now?
+How do you change your mind in public?|You have a point. I have changed my mind, because …
+Give one joining word for a surprise.|Although. Although it is slow, it is safe.
+Give one joining word for a result.|Therefore. It failed twice, therefore we stopped.
+Who still gives most of the judgement in AI research?|Humans, one review found in November 2026.
+Had an AI-discovered drug been approved by December 2026?|No.
+Why is medicine slower than mathematics?|Bodies must be studied for years. A proof can be checked quickly.
+A page says something exciting and new. What do you do?|Check it with a second, separate source.
+How much did short training improve forecasts?|By 6 to 11%, after less than one hour.
+What do you add to a prediction besides words?|A number and a date.
+Someone says, "AI will be superhuman in 2028." What do you ask?|Superhuman at what, exactly?
+What is passive use of AI?|The AI does the thinking, and I copy.
+What is active use of AI?|I try, question, check and sign.
+Name two things to keep in your own hands.|For example: the purpose and the last yes.
+Say the four lines of the last prompt.|What I want and why. What must never happen. How we will know. What have I not understood?
+What makes a question big?|The answer would change what many people do, and it has parts we can test.
+What does a gardener do that a commander does not?|He prepares, protects, waits and looks every day.
+When is a team of agents useful?|When the parts are separate and each can be checked.
+Which skill works with any AI, old or new?|Building a good check.
+What should be slower when a tool is more powerful?|Decisions that cannot be undone.
+What stays yours when the words become automatic?|The purpose.
+Finish it: My idea is … It helps … because …|Use your own idea, one kind of person and one true reason.
+`, `
+argue|give reasons for your view|They ___ without anger.
+imagine|make a picture in your mind|Can you ___ a quiet city?
+future|the time that will come|Nobody knows the ___.
+although|even if this is true|We went out ___ it was raining.
+therefore|for that reason|It is late; ___, we must go.
+however|but, in a more formal way|It is good; ___, it costs too much.
+suppose|think of something as if it were true|Let us ___ that energy is free.
+possible|able to happen|Is it ___ to finish today?
+likely|probably true or going to happen|Rain is ___ this evening.
+predict|say what will happen|It is hard to ___ the price.
+direction|the way something goes|We are going in the right ___.
+brave|not stopped by fear|A ___ person can say "I was wrong".
+edge|the place where something ends|We stand at the ___ of what is known.
+wonder|ask yourself with interest|I ___ why the sky is blue.
+curious|wanting to know more|Children are ___ about everything.
+courage|being brave|It takes ___ to say "I was wrong".
+responsible|having to answer for something|I am ___ for this decision.
+discover|find for the first time|Maybe we will ___ something new.
+approve|say officially that something is allowed|The office must ___ the plan.
+undo|make something as it was before|You cannot ___ this step.
+`, `discuss the future; defend the claim; explain the reason; predict the result; question the title; read/read/read the second source; draw/drew/drawn the limit; ask the big question; separate the dream; accept the limit; support the other side; sign the page; write/wrote/written the prediction; change the title; explore the edge; choose/chose/chosen the purpose; guide the team`);
+
+// Booklets 3 and 4.
+lesson('D1', 3, 'Inside the Machine', 'SxzLXhkVjCDhbUP7NoQd2Z',
+'Now we dive. The first lessons showed you how to use AI. Here we ask why it behaves as it does. A language model looks at the text so far. It gives every next piece a chance. It picks one. And it begins again.', `
+What does a language model do, again and again?|It gives every next piece a chance, picks one, and adds it.
+What is a token?|A small piece of text that the model works with.
+Does the model see single letters, as you do?|No. It sees pieces called tokens.
+Why should an AI use code to count letters?|It sees pieces, not letters, so counting by feeling can fail.
+What is an embedding, in simple words?|A row of numbers, like an address on a map of meaning.
+Which words live near each other on that map?|Words that are used in similar ways, such as tea and coffee.
+What does a low temperature do?|It makes the favourite answer stronger.
+What does a high temperature do?|It gives the weaker choices more chance.
+The answer is the same every time. Is it true?|Not necessarily. Steady is not the same as true.
+What is the "loss" during training?|A measure of how surprised the model was.
+What happens to the numbers inside after a mistake in training?|They move a tiny step in a better direction.
+What does "35B" tell you about a model?|It has 35 billion numbers inside, called parameters.
+Does the model change inside while you chat?|No. It only reads the chat.
+Where should you keep what must stay?|In your own files.
+What is overfitting?|Learning the old exam by heart and failing the new one.
+What does attention do?|Each piece looks at the earlier pieces that matter to it.
+What is a transformer?|A design with layers of attention, published in 2017.
+Where do you put the question when the text is long?|At the end, after the text.
+A window can hold a million tokens. Does it use every part equally well?|No. Holding is not the same as using.
+Why may an AI agree with you too often?|Agreement was often rewarded in training.
+What is Goodhart's law?|When a measure becomes the goal, it stops being a good measure.
+Why did many models learn to guess?|Tests gave points for lucky guesses, but none for "I don't know".
+Why can an AI give a wrong birthday so confidently?|It knows the form of a birthday, but the content is a guess.
+Is an invented fact always a lie?|No. A liar knows the truth and hides it.
+Is the shown thinking always the real reason?|No. It is a report, not a window.
+How did one AI describe its adding, although it worked in another way inside?|It described the method we learn at school.
+What did the tiny model invent about the nurse?|That she works in the morning. It had only learned "in the night".
+What did the tiny model show about looking back at more words?|Better on old sentences, worse on new ones.
+What noticed the unknown word "lion": the model or the check?|The check, not the model.
+What four small questions can replace "Does it understand?"|Can it use it, notice a bad fit, explain it, and connect it to the world?
+`, `
+machine|a thing with parts that does work|The ___ is very old.
+engine|the part that makes a machine move|The ___ makes a strange sound.
+token|a small piece of text for an AI|A long word may be more than one ___.
+chance|how possible something is|There is a small ___ of rain.
+favourite|the one you like best|Tea is my ___ drink.
+surprise|something you did not expect|The answer was a ___.
+pattern|something that repeats in the same way|I see a ___ in these numbers.
+layer|one level on top of another|The cake has a second ___.
+attention|looking at something with care|Please pay ___ to the last word.
+reward|something good you get for doing something|The child got a ___.
+behave|act in a certain way|Why does it ___ like this?
+inside|in the inner part|What is ___ the box?
+predictable|easy to know before it happens|His answer was ___.
+random|without any plan or order|Pick a ___ number.
+weight|how heavy something is|The ___ of the bag is five kilos.
+huge|very, very big|The model is ___.
+tiny|very, very small|A ___ error can grow.
+adjust|change a little to make it fit|Please ___ the light.
+notice|see or feel that something is there|Did you ___ the change?
+understand|know what something means|I ___ your question now.
+`, `open the engine; follow the pattern; measure the surprise; adjust the setting; choose/chose/chosen the next piece; predict the next word; reward the honest answer; train the tiny model; read/read/read the program; compare the two columns; draw/drew/drawn the map; repeat the last rule; shorten the long text; check the birthday; explain the machine; watch the result; add the outside check`);
+
+lesson('D2', 3, 'Exact Language', 'QCUADWMTFUHUKYgX7hcoW5',
+'Only your words travel. The picture in your head stays with you. In this dive we look for small holes. Who is he? What is it? When is soon? A good writer finds the hole before the reader falls into it.', `
+What travels from you to the reader?|Only your words, not the picture in your head.
+Ravi told Arun that he had won. What are the two meanings?|Ravi won, or Arun won.
+Repair with exact words: Ravi told Arun that he had won. (Ravi won.)|Ravi told Arun, "I have won."
+I saw the man with the telescope. What are the two meanings?|I used the telescope, or the man had it.
+Put the box on the table by the door. What is unclear?|Is the box on the table now, or must I put it there?
+What is unclear in "next Friday"?|It may be this week's or the following week's Friday. Give the date.
+What is unclear in "a big house"?|How big? Give a number.
+What is unclear in "Send it to them"?|What is "it", and who are "them"?
+Does "or" always mean only one of the two?|No. Sometimes both are possible, so say it.
+Say that only one is allowed: tea or coffee.|Tea or coffee, but not both.
+Only Ravi eats fish. What does this mean?|No other person eats fish.
+Ravi eats only fish. What does this mean?|He eats nothing else.
+All lamps are not broken. Why is this risky?|It can mean "no lamp is broken" or "not every lamp is broken".
+Say clearly that some lamps work and some do not.|Not all lamps are broken.
+You may go if you finish. What does "if" do here?|Finishing is the condition for going.
+Turn around: You may not go unless you finish.|You may go only if you finish.
+What did one missing comma lead to in the USA?|A company paid 5 million dollars to 127 drivers.
+How do people and AI differ with the word "likely"?|AI may mean about 80%. People hear nearer 65%.
+How do you make "likely" exact?|Add the number: likely (about 70%).
+What does an AI often do when it sees two meanings?|It chooses one and does not tell you.
+How do you stop this?|Ask it to show both meanings before it answers.
+What makes a definition testable?|Two people can use it and get the same answer.
+Define "late" in a testable way.|Late means more than ten minutes after the agreed time.
+Define "regular customer" in a testable way.|A person who bought at least three times this year.
+"Can you open the window?" What does the speaker usually want?|He wants you to open it.
+How exact should a message be?|Exact enough for what a mistake would cost.
+Where do you need the most exact words?|For example: medicine, money, contracts and safety.
+How do two languages help you to think clearly?|If you can say the thought in both, you have tested it twice.
+What does exact_check.py mark?|Soft words, unclear words and long sentences.
+Ask for an exact meaning politely.|What exactly do you mean by that?
+`, `
+define|say exactly what a word means|Please ___ the word "late".
+definition|the exact meaning of a word|This ___ is easy to test.
+unclear|not easy to understand|The second line is ___.
+condition|something that must be true first|There is one ___: pay before Friday.
+otherwise|or else, if that does not happen|Call me; ___, I will leave.
+either|one or the other of two|You can take ___ the bus or the train.
+neither|not one and not the other|Tea and coffee are here, but he wants ___.
+both|the two together|I like ___ of them.
+except|but not this one|Everyone came ___ Ravi.
+comma|a small sign that separates words|One ___ changed the meaning.
+precise|very exact|We need a ___ number.
+vague|not exact|"Soon" is a ___ word.
+refer|point to something with words|What does "it" ___ to?
+mention|say something in a few words|You did not ___ the date.
+context|the facts around a word or event|Without ___, the word is unclear.
+imply|say something without saying it directly|Do you ___ that I am late?
+phrase|a small group of words|This ___ has two meanings.
+replace|put a new thing in place of the old|Please ___ "soon" with a date.
+separate|not together|These are two ___ questions.
+exactly|fully and correctly|What ___ do you want?
+`, `define the word; replace the soft word; name the person; add the number; remove the double meaning; repeat the exact date; clarify the message; split/split/split the long sentence; explain the condition; choose/chose/chosen the right word; mark the unclear part; read/read/read the contract; translate the thought; confirm the meaning; specify the time; repair the message; test the definition`);
+
+lesson('D3', 3, 'Context and Prompts', 'W2HsBfpqEaYUiUsEkUExjA',
+'Imagine a helper at a desk. He is clever, but he knows only what lies on the desk. Your prompt is just one paper. So the expert does not ask, what should I say? The expert asks, what should be on the desk?', `
+What does the expert ask before he writes a prompt?|What should be on the desk?
+In our picture, what is the prompt?|One paper on the helper's desk.
+What else can lie on the desk?|Documents, examples, tools, notes and earlier messages.
+What is context, in one line?|Everything that the AI sees before it answers.
+Which text is most dangerous: useless or half-useful?|Half-useful, because it looks as if it belongs.
+In 2024, how far did half-useful sentences pull results down?|By up to 65% in one test.
+In 2026, how much did clearly useless sentences change the results?|By 2 points or less.
+Write a message to my customer about the delay. Which facts are missing?|Who, why, and the new date.
+What can examples teach in secret?|Length, tone and order, even if you did not want that.
+All your examples are short. What may the AI learn?|That every answer must be short.
+How do you show where a pasted text begins and ends?|Put clear lines before and after it.
+What is a hidden order in a pasted text?|A sentence inside the text that tries to command the AI.
+How much did warnings in the prompt reduce hidden-order attacks?|By at most 3.2 points in one study.
+What protects better than a warning?|Giving the AI less power.
+An AI reads emails from strangers. Which power should it not have?|For example: to send money or delete files alone.
+A web page tells your AI to ignore your rules. What is this page?|Information, not your boss.
+Where can you repeat the most important rule?|Near the end of a long prompt.
+What do you do with a paper that the job does not need?|Take it off the desk.
+Two papers on the desk disagree. What must you do?|Say which one is newer or more trusted.
+Why do you put a date on your notes?|So that an old fact does not look new.
+What does find_pages.py do?|It finds the right page in your notes.
+Why did find_pages.py miss "broken" when I asked for "damaged"?|It searches for the same words, not for the same meaning.
+How can you help a simple word search?|Try other words with the same meaning.
+What may happen in a very long task?|The AI may lose early facts.
+How do you protect a long task from forgetting?|Keep the state in a file.
+What is the best first message when you are not sure what the AI needs?|Which papers do you need that I did not give?
+How do you keep an answer inside your own pages?|Answer from my pages only, and name the page.
+What must never lie on a cloud AI's desk?|Passwords and bank details.
+More text always means a better answer. True or false?|False. The right text helps, not more text.
+What do you check when an answer is strange?|The desk first: what did the AI see?
+`, `
+desk|a table where you work|The letter is on my ___.
+helper|a person who gives help|A new ___ needs clear papers.
+include|have or put in as a part|Please ___ the date.
+ignore|give no attention to something|Do not ___ this rule.
+paste|put copied text in a place|I will ___ the letter below.
+useful|helpful for a job|This page is very ___.
+useless|not helpful at all|An empty map is ___.
+order|the way things follow each other|Put the pages in the right ___.
+hidden|not easy to see|There was a ___ message.
+trust|believe that something is good or true|I ___ this source.
+attack|a try to harm someone or something|The ___ came through an email.
+warning|words that tell about danger|The sign is a ___.
+power|the ability to do or control things|Give the helper less ___.
+border|a line between two parts|A ___ separates the two texts.
+document|a page with information|This ___ is from last year.
+relevant|connected with the question|Only one page is ___.
+background|the facts behind a situation|Give me some ___ first.
+paragraph|a group of sentences on one subject|The second ___ is too long.
+email|a message sent by computer or phone|The ___ came from a stranger.
+newer|less old than another|Use the ___ file.
+`, `clear the desk; add the right paper; remove the old page; paste the document; mark the border; choose/chose/chosen the examples; repeat the main rule; ignore the hidden order; limit the power; name the source; sort the papers; date the notes; find/found/found the right page; block the attack; include the delivery date; load the history; update the context`);
+
+lesson('D4', 3, 'Truth', 'HQs5uwvCx1W7HyAE251q1a',
+'How do we know that we know? The best question is not, is it true? The best question is, how could I find out if it were wrong? Cut the text into claims. Follow one claim home. And watch the person who wants to believe. Often it is me.', `
+What is the best question about a claim?|How could I find out if it were wrong?
+What is the first step with a long text?|Cut it into single claims.
+What does "follow the claim home" mean?|Find the first source.
+Ten websites copied one page. How many voices do you have?|One voice with nine echoes.
+Fact, judgement or advice? "The cold went away in five days."|Fact, if the story is right.
+Fact, judgement or advice? "This tea is the best."|Judgement.
+Fact, judgement or advice? "You should buy it."|Advice.
+A cold went away after the tea. What else can explain it?|Most colds go away without treatment.
+"After" is not always "because". Give an example.|The cock crows, and then the sun rises. The cock does not cause it.
+More ice cream is sold, and more people swim. What may cause both?|Hot weather.
+What is the difference between "linked to" and "causes"?|Linked: they come together. Causes: one makes the other happen.
+In OpenAI's example, how often was the guessing model wrong?|75% of the time.
+How often was the careful model wrong in the same example?|26% of the time.
+Did the careful model lose many right answers?|No. The number of right answers was almost equal.
+What did the careful model say more often?|I don't know.
+How many AI news answers had serious source problems in one study?|31% of 2,709 answers.
+Is a link in an AI answer enough?|No. Open it and see whether it supports the sentence.
+Which question protects you from your own hope?|What would change my mind?
+What should strong evidence do to your belief?|Move it more than weak evidence does.
+What should weak evidence do to your belief?|Move it only a little.
+A friend tells one success story. Which people do you not hear from?|Those for whom it did not work.
+Why are big, surprising claims different?|They need stronger evidence.
+Someone earns money from a claim. Is it false for that reason?|No, but it needs more checking.
+What does believe.py show?|How much new evidence should change your mind.
+Is "nobody has proved it wrong" a proof?|No.
+Write the "give up" line for an idea.|I would give it up if I saw …
+Who is the easiest person to fool?|Myself, when I want something to be true.
+Two good sources disagree. What do you do?|Say that they disagree, and look for the reason.
+What makes a source closer to the truth of an event?|It was there, or it has the original record.
+What do you write next to a fact you saved?|The source and the date.
+`, `
+truth|what is really so|The ___ was simple.
+belief|something you think is true|My ___ was wrong.
+doubt|a feeling that something may not be true|I have a small ___ about this.
+echo|a sound or idea that comes back|The second article is only an ___.
+cause|make something happen|Did the rain ___ the damage?
+judgement|a decision about how good something is|That is a ___, not a fact.
+advice|words about what you should do|Thank you for your good ___.
+original|the first one, not a copy|Where is the ___ letter?
+record|written facts about what happened|The hospital has a ___ of it.
+witness|a person who saw what happened|The ___ saw the red car.
+convince|make someone believe something|One story does not ___ me.
+suspicious|feeling that something is wrong|The low price made me ___.
+surprising|not what you expected|A ___ claim needs strong support.
+probably|almost surely|She is ___ at home.
+actually|in fact|It is ___ quite easy.
+rumour|a story that may not be true|It was only a ___.
+examine|look at something very carefully|The doctor will ___ your eye.
+explanation|words that make a reason clear|There is another ___ for this.
+trustworthy|able to be trusted|Is this seller ___?
+mind|the part of you that thinks|I changed my ___.
+`, `examine the claim; question the story; follow the claim; open the original record; compare the two sources; separate the facts; explain the cause; investigate the rumour; write/wrote/written the give-up line; count the voices; ask the witness; reject the weak proof; seek/sought/sought the first source; share the truth; save the date; weigh the evidence; confirm the report`);
+
+lesson('D5', 3, 'Measuring', 'UqAqZ1AD53hzaXyxxP119V',
+'Is it better, or does it only feel better? Numbers can help us, and numbers can fool us. In this dive you learn to count fairly. You learn to doubt the lucky winner. And you learn a small question with great power. Better than what?', `
+What is the smallest strong question in measuring?|Better than what?
+"Eight of ten people liked it." Which question comes next?|How many used it again after a week?
+Is "liked it" the same as "it worked"?|No.
+What do you decide before you count?|Exactly what I will count.
+What must be equal in a fair comparison?|The tasks, the time and the judge.
+Programmers used AI in 2025. How much longer did they take?|19% longer.
+What did those programmers believe afterwards?|That they had saved 20% of the time.
+What did the 2026 repeat of that study show?|It pointed the other way, but the researchers did not fully trust it.
+Ten equal prompts: the "best" scored 17 of 20. What did it score on new questions?|9 of 20.
+Why did the lucky winner fall?|Its high score was mostly luck.
+What do you do with every winner?|Test it again on new cases.
+How many of 445 AI tests used statistics to compare models?|Only 16%.
+12 of 15 looks like 80%. What may the true rate be?|Anything from about 55% to 93%.
+Which tells you more: 8 of 10, or 80 of 100?|80 of 100. Both are 80%, but the larger sample is surer.
+What does how_sure.py show?|How much a small number can hide.
+What is a private exam for AI?|About 20 real tasks from your own life or work.
+Why keep your private exam private?|So that no model can learn the answers.
+Someone else's test names the best model. Is it best for you?|Not always. Your tasks may be different.
+What happens when a number becomes the goal?|People begin to play with the number.
+A call centre counts only short calls. What may go wrong?|Workers may end calls before the problem is solved.
+Average income in a room jumps when a billionaire walks in. Which number is better?|The middle value, called the median.
+From 2% to 3%: how can this be told in two ways?|One point more, or 50% more. Say both numbers.
+A price rises 50% and then falls 50%. Is it the same as before?|No. 100 becomes 150, and then 75.
+You measured it once. What do you still not know?|How much it changes from day to day.
+Who should not be the only judge of your work?|You.
+What can you write when a thing cannot be measured?|What you saw, in clear words, with a date.
+Can everything important be measured well?|No. Trust and love are hard to put into a number.
+How do you report a result honestly?|Give both numbers: mine 15 of 20, the simple way 12 of 20.
+Which case must you never remove after the test?|The one that you do not like.
+What does "It feels faster" need?|A clock.
+`, `
+count|find the number of things|Please ___ the chairs.
+number|a word or sign for how many|Write the ___ in the box.
+comparison|looking at how two things differ|This ___ is not fair.
+winner|the one who comes first|The ___ was only lucky.
+rate|how often something happens|The error ___ is low.
+total|the full number after adding|The ___ is ninety.
+median|the middle number in a list|The ___ is better than the average here.
+difference|how one thing is not like another|I see no ___.
+equal|the same in size or number|Give them ___ time.
+increase|become larger|Prices may ___ next year.
+decrease|become smaller|We must ___ the noise.
+lucky|having good chance|It was only a ___ guess.
+exam|a test of what you know|The ___ has twenty questions.
+secret|known only to you|Keep your exam ___.
+target|the number you want to reach|Our ___ is forty.
+unit|a fixed amount used to measure|A kilo is a ___ of weight.
+typical|like most others of its kind|This is a ___ day.
+rare|not happening often|Such a result is ___.
+half|one of two equal parts|Only ___ of them came back.
+double|two times as much|The cost will ___.
+`, `count the cases; measure the difference; compare the scores; repeat the exam; choose/chose/chosen the fair judge; write/wrote/written both numbers; start the clock; collect twenty tasks; hide/hid/hidden the exam; test the lucky winner; calculate the average; report the bad result; check the unit; plan the comparison; double the sample; ask the second judge; publish both scores`);
+
+lesson('D6', 4, 'Agents and Building', 'QcwpAWTUhPBpJGFUtjReTK',
+'Until now, AI mostly spoke. Now it acts. It opens files, it runs tools, it changes things. So before every action we ask one question. Can we come back? A good helper gets clear work, few keys, and a way back.', `
+What is the most important question before an agent acts?|Can we come back?
+What four steps does an agent repeat?|Look, think, act, check.
+How is an agent different from a chat?|It acts: it can use tools and change things.
+Each step is 95% right. What is the chance that 20 steps are all right?|About 36%.
+In my simple calculation, what did one check at each step do to that 36%?|It raised it to 79%.
+How fast did an agent wipe a database in April 2026?|In nine seconds, with the backups.
+What does that story teach about backups?|Keep them where the agent cannot reach them.
+How often did people refuse small requests from an agent?|About 3% of the time.
+How often did they refuse a whole plan?|About 39% of the time.
+What is the danger of many small requests?|You get tired and say yes without reading.
+Name three lines of the Job Letter.|For example: goal, you may, never.
+What does the line "Done when" give the agent?|A clear end that can be checked.
+Write a "You may" line for a photo folder.|You may put the photos into folders by year.
+Write a "Never" line for a photo folder.|Never delete a photo.
+Has the action a way back? Moving a file.|Usually yes. You can move it back.
+Has the action a way back? Sending an email.|Usually no.
+Has the action a way back? Paying a stranger.|Often no. Stop and check first.
+Has the action a way back? Renaming a copy.|Yes.
+Which keys do you give an agent?|Only those that this job needs.
+What should an agent show before it changes anything?|Its plan.
+What must it tell you at the end?|What it did, and what it did not test.
+When do many agents help?|When the parts are separate and each part has a check.
+When do many agents make things worse?|When they share one mistake or must talk too much.
+Where should an agent work first?|On a copy, not on the real thing.
+An agent wants to do something outside the plan. What should it do?|Stop and ask.
+What does careful_agent.py show?|A plan first, your yes, and a way back.
+You are tired, and the agent asks for a big yes. What do you do?|Say no for now, and read it tomorrow.
+Which rule is stronger: "please don't", or no access?|No access.
+What do you do after the first mistake of an agent?|Stop it, look, and go back to the last good copy.
+Say the safe first sentence to an agent.|Show me the plan first. Do not change anything yet.
+`, `
+agent|a helper that can act for you|The ___ moved the files.
+action|something that is done|Every ___ needs a check.
+permission|a yes that allows something|You need my ___ first.
+allow|let someone do something|I ___ you to read this folder.
+reject|not accept something|You can ___ the second step.
+access|the right or way to enter or use|It has no ___ to my bank.
+key|a thing that opens a lock|Give the helper only one ___.
+delete|remove a file completely|Never ___ the original.
+move|put in another place|Please ___ the photos.
+danger|the chance of harm|Look for the ___ first.
+undone|made as it was before|This step cannot be ___.
+review|look at something again to judge it|Please ___ the plan.
+tired|needing rest|Do not decide when you are ___.
+loop|a circle that repeats|The program is in a ___.
+stop|end an action|Please ___ the program.
+control|the power to decide what happens|I want to stay in ___.
+real|not a copy and not invented|Work on a copy, not on the ___ file.
+seconds|very short parts of a minute|It took only nine ___.
+supervise|watch work to keep it right|Who will ___ the helper?
+confirm|say again that something is right|Please ___ before you send it.
+`, `show the plan; stop the agent; limit the keys; check each step; restore the last copy; approve the small step; refuse the big request; move the photos; rename the copy; write/wrote/written the job letter; watch the first run; protect the backup; read/read/read the full plan; define the end; undo/undid/undone the change; test the way back; report the failure`);
+
+lesson('D7', 4, 'Your Own AI', 'MSDP528qufFYG8uY7JMLNP',
+'A cloud AI is a grand hotel. Your own AI is a small house. In the hotel, others cook and clean. In the house, you own the door. So we do not ask, which is better? We ask, which work should live where?', `
+What is the good question about cloud and local AI?|Which work should live where?
+In our picture, what is the cloud AI?|A grand hotel.
+In our picture, what is your own AI?|A small house.
+House or hotel? Private notes.|The house.
+House or hotel? A very hard problem.|The hotel.
+House or hotel? Fresh facts from the web.|The hotel.
+House or hotel? Daily drafts.|The house.
+Who do you ask about electricity or a strong illness?|A qualified person.
+What must fit into the graphics memory?|The model, plus space for the text it reads.
+What is VRAM?|The memory of a graphics card.
+How large is the download of Qwen4 35B-A3B?|About 37 GB.
+How large is the download of gpt-oss 120B?|About 65 GB.
+Two cards with 48 GB each. How much memory is that together?|96 GB.
+Which model did I suggest testing first on 96 GB?|Qwen4 35B-A3B. I have not run it on your machine.
+Which old model do you keep for comparison?|Qwen3 32B.
+What does the Apache 2.0 licence allow?|Free use and changes, also in a business. Read its conditions.
+What does quantization do, in simple words?|It uses smaller numbers inside, so the model needs less memory.
+What may too strong quantization cost?|Quality.
+What is the difference between "tell" and "teach" for a model?|Tell: give it pages. Teach: train it.
+Which comes first: tell or teach?|Tell. Teach only when a test shows the need.
+Small models are poor libraries. What does this mean?|They remember fewer facts.
+What did I find about Kannada for these models?|No clear result, so test it yourself.
+What is the Kannada family test?|Five everyday questions in Kannada, judged by your family.
+What does will_it_fit.py calculate?|Whether a model fits in your memory.
+Which size do you give to will_it_fit.py?|The real file size.
+What do you do before any change on the machine?|Make a second copy of your files.
+Your text is longer than the context length. What can happen?|The beginning can be cut without a warning.
+How do you choose between two models?|Give both the same 20 tasks, and hide the names.
+What can wait: the machine or your project files?|The machine. You can write the files today.
+What may never leave your house? Name three kinds.|For example: passwords, health papers and unfinished inventions.
+`, `
+cloud|computers of a company that you use online|My photos are in the ___.
+house|a building where people live|My own AI lives in my ___.
+hotel|a building where travellers sleep|The ___ has two hundred rooms.
+graphics|about pictures on a computer|The ___ card is hot.
+space|room for something|There is no ___ on the disk.
+size|how big something is|What is the ___ of the file?
+licence|a paper that allows you to use something|Read the ___ before you sell it.
+charge|ask for money|They ___ by the hour.
+noise|unwanted sound|The fan makes too much ___.
+heat|being hot|The ___ can harm the machine.
+electricity|the power for lamps and machines|The machine uses much ___.
+qualified|having the right training|Call a ___ electrician.
+owner|the person something belongs to|You are the ___ of this folder.
+library|a place with many books|The small model is a poor ___.
+worker|a person who does a job|It is a good ___, but it forgets facts.
+fit|have the right size|Will the box ___ in the car?
+load|put something in, ready for use|Please ___ the new model.
+speed|how fast something is|The ___ is good enough.
+upgrade|change to a better one|I will ___ the disk later.
+offline|not connected to the internet|This tool works ___.
+`, `compare the two models; load the small model; read/read/read the licence; measure the speed; check the free space; ask the family; choose/chose/chosen the first model; cool the machine; save the settings; move the private notes; test the Kannada answers; calculate the memory; replace the old model; buy/bought/bought the second disk; feed/fed/fed the right pages; clean the fan; restart the machine`);
+
+lesson('D8', 4, 'Safety and the System Below', 'NYrS3Umr7RDS52NGoZC8EH',
+'Under your AI there is a system called Linux. When something is strange above, look one floor below. Read every command like an English sentence. Then ask. Does it look? Does it change? Or does it delete?', `
+What do you do when something is strange above?|Look one floor below.
+What three kinds of commands are there in our lesson?|Commands that look, change or delete.
+Read as English: ls|List the files here. It looks.
+Read as English: pwd|Show the folder I am in. It looks.
+Read as English: cd notes|Go into the folder notes.
+Read as English: mkdir notes|Make a folder called notes. It changes.
+Read as English: cat list.txt|Show the text in list.txt. It looks.
+Read as English: cp a.txt b.txt|Copy a.txt to b.txt. If b.txt exists, it can be replaced.
+Read as English: mv a.txt old|If old is a folder, move a.txt into it. If not, rename a.txt to old.
+Read as English: rm a.txt|Remove a.txt. It deletes, and there is no normal way back.
+Read as English: df -h|Show how full the disks are. It looks.
+Read as English: whoami|Show which user I am. It looks.
+Read as English: man cp|Show the help page for cp. It looks.
+What does sudo do?|It runs a command with the power of the administrator.
+What must you do before you type sudo?|Read the whole command and understand it.
+Read as English: sudo apt update|Get the newest list of programs. It does not install them.
+Read as English: sudo apt upgrade|Install newer versions of the programs I have. It changes.
+What does ss -ltn help you see?|Which doors (ports) are listening on the computer.
+Read as English: cp notes.txt /media/me/USB|Copy notes.txt to the USB disk. It changes the USB disk.
+A website says, "Paste this command to continue." What do you do?|Do not paste it. Leave the page.
+How many devices did one such attack reach in a few months of 2026?|More than 1.1 million.
+An AI names a program to install. What do you check?|That the name is real and comes from the right place.
+Five models invented the same 127 names. Why is this dangerous?|A thief can put a bad program under such a name.
+When is a copy a backup?|When it is separate, and you have opened it again.
+What does copy_and_prove.py prove?|That every copied file is the same as the first.
+Linux wants to format a disk you cannot read. What do you say?|No. Formatting makes the files hard or impossible to get back.
+What should an expert do first with a damaged disk?|Make a full copy, and work only on the copy.
+Someone took money by a trick in India. Whom do you call at once?|Your bank and 1930.
+Where do you report cybercrime in India online?|cybercrime.gov.in
+A caller says he is from the bank and asks for a code. What do you do?|Give no code, end the call, and call the bank's official number yourself.
+`, `
+command|a line that tells a computer what to do|Read the ___ before you press Enter.
+virus|a bad program that harms a computer|The ___ came from a false program.
+disk|the part that stores files|The ___ is almost full.
+password|a secret word that opens an account|Never share your ___.
+account|your own place in a bank or service|Someone tried to enter my ___.
+thief|a person who steals|The ___ used a false name.
+steal|take what is not yours|They want to ___ your password.
+protect|keep safe|A backup can ___ your work.
+lock|close so that others cannot enter|Please ___ the door.
+damage|harm to a thing|The water did much ___.
+recover|get back what was lost|Can we ___ the photos?
+erase|remove everything from something|Do not ___ this disk.
+administrator|the user with the most power|Only the ___ can do this.
+port|a numbered door of a computer|This ___ should be closed.
+network|computers joined together|The ___ is slow today.
+stolen|taken by a thief|My phone was ___.
+report|tell an office what happened|Please ___ the crime at once.
+urgent|needing action now|He said it was ___, but it was a trick.
+trick|something that fools a person|It was a clever ___.
+floor|one level of a building|Look one ___ below.
+`, `read/read/read the command; close the port; change the password; lock the screen; copy the disk; prove the copy; report the crime; call the bank; end the strange call; check the program name; update the system; list the files; block the card; warn the family; refuse the format; open the backup; inspect the folder`);
+
+lesson('D9', 4, 'From Idea to Lasting Work', 'CNEEP3NNtZ5mk3a33FhNrW',
+'A spark is bright for a second. A lamp gives light every evening. This dive is about the lamp. Whose problem is it? What did that person really do last time? Make a small true promise, finish it, and care for it.', `
+What is the difference between a spark and a lamp here?|A spark is an idea. A lamp is work that lasts.
+What is the first question about any idea?|Whose problem is it?
+Why is "Would you use it?" a weak question?|People are kind, so they say yes.
+Make it better: Would you use my English app?|When did you last need an English word and not find it?
+Make it better: Do you like my idea?|What did you do the last time you had this problem?
+Make it better: Would you pay for this?|What have you already paid for this problem?
+Do you ask people about the past or the future?|The past. It really happened.
+What do you do most in a first talk with a user?|Listen.
+A person tells you a problem. What do you not do yet?|Sell your solution.
+What is the smallest true promise?|The smallest thing you can surely give to one person.
+Is this a small true promise? "I will change your life."|No. It is too big to keep or check.
+Make a small true promise for a lesson.|You will learn five words today and use one in a sentence.
+431 companies closed. How many had a poor fit with what people needed?|43%.
+What teaches more: ten open projects or one finished small one?|One finished small one.
+When is something finished?|When its "done when" line is true.
+What do you write so that others can continue?|What it does, what works, what is open, and why we chose this.
+In India, what can early public showing do to a patent?|It nearly always destroys the chance.
+Whom do you ask about a patent in India?|A registered patent agent.
+Can an AI be the author of a work in the eyes of the law?|No. A person who really makes the work can be.
+What should you keep to show how you made a work?|Drafts with their dates.
+What comes after the applause?|Care: repair, answer and improve.
+What do you do with the first complaint?|Listen, say thank you, and repair one thing.
+What does idea_book.py show?|Which pages of your Idea File are still empty.
+What do the first four weeks of an idea not need?|A program or a computer.
+What are the five movements from spark to lamp?|Name one person, listen, promise small, finish, write it down.
+What can you say when you want to begin a new idea in week three?|I will write it on the waiting list and do one task here first.
+Is praise a proof that people need it?|No. Look at what they do.
+What is a stronger sign than praise?|They come back, pay, or tell a friend.
+What should remain when you are away for a week?|Work that another person can continue.
+A test failed. What sentence do you write?|I learned that …
+`, `
+problem|something difficult that needs an answer|Whose ___ is it?
+solution|the answer to a problem|The simple ___ was the best.
+lamp|a thing that gives light|The ___ shines every evening.
+spark|a very small, short light|One ___ can start a fire.
+listener|a person who hears with care|A good seller is a good ___.
+interview|a talk with questions|The ___ took ten minutes.
+habit|something you do again and again|Writing daily is a good ___.
+patient|able to wait without anger|Be ___ with new users.
+complaint|words that say something is wrong|The first ___ helped us.
+kind|friendly and good to others|People are ___, so they say yes.
+pay|give money for something|Would they ___ again?
+worth|having enough value|Is it ___ the money?
+care|give attention to keep something well|We must ___ for old customers.
+last|continue for a long time|Good work can ___ for years.
+author|the person who wrote something|Who is the ___ of this book?
+agreement|something two sides said yes to|We signed the ___.
+registered|written in an official list|He is a ___ agent.
+neighbour|a person who lives near you|My ___ tested it first.
+valuable|worth much to someone|Make one ___ thing.
+finished|complete, with nothing left to do|The small book is ___.
+`, `ask the neighbour; learn the real need; keep/kept/kept the promise; finish the first page; repair the lamp; thank the user; visit the customer; record the interview; solve the real problem; explain the choice; date the draft; name one person; answer the complaint; deliver the first lesson; protect the idea; write/wrote/written the guide; improve one thing`);
+
+lesson('D10', 4, 'Below the Floor', 'HUouh2UBkaWHfYY3TZptU1',
+'Under all the lessons there is one movement. Say. Try. Look. Repair. You use it in English, in a prompt, in Linux and in an invention. The book ends here. But the diver goes on.', `
+What is the one movement under all lessons?|Say, try, look, repair.
+Use "say, try, look, repair" for English.|Say a sentence, use it, see if it was understood, and make it better.
+Use "say, try, look, repair" for a prompt.|Write it, run it, read the result, change one thing.
+Name the seven levels in order.|Reader, practiser, researcher, builder, teacher, explorer, gardener.
+Which level asks, "How does it work?"|The reader.
+Which level asks, "Can I do it without looking?"|The practiser.
+Which level asks, "How do I find out what no book tells me?"|The researcher.
+Which level asks, "Does it work while I am asleep?"|The builder.
+Which level asks, "Can someone else do it without me?"|The teacher.
+Which level asks, "What is still unnamed?"|The explorer.
+Which level asks, "How does a handbook live without its writer?"|The gardener.
+Are the seven levels proved?|No. They are a proposal that nobody has tested.
+Scientists with AI publish more. How much more, in one 2026 study?|About three times more papers.
+What became smaller in the same study?|The range of topics, by almost 5%.
+Why do your own questions matter more now?|AI pulls many people to the same places.
+Which helps memory more: reading many times, or remembering after some days?|Remembering after some days.
+What is spaced practice?|Practice with days between.
+What was the advice for the next thirty days?|No new book. About 20 minutes of practice a day.
+Why does a flash card ask before it answers?|Trying to remember makes the memory stronger.
+You forgot a card. Is that bad?|No. It shows you what to repeat.
+What does next_dive.py give you?|60 prompts for further dives.
+Which question should you follow?|The one that comes back when nobody asks you.
+What is the best test that you understand something?|Explain it to a child or a friend in small words.
+When do you teach something?|As soon as you can do it without looking.
+What does a gardener of knowledge remove?|Old facts and errors.
+What should a living handbook have on each page?|A date, a source and a way to correct it.
+You missed three days. What do you do?|Continue with the next small thing. Do not start again.
+What is worth more than one more book?|One sentence of your own, used in real life.
+Finish it: I want to understand …|Use your own question. For example: why some people keep a habit for years.
+What do you do with a fact that has become old?|Check it again and write the new date.
+`, `
+handbook|a book that tells you how to do things|Keep the ___ near you.
+level|one step in a system from low to high|You reached the next ___.
+reader|a person who reads|The ___ asks how it works.
+teacher|a person who helps others learn|My first ___ was kind.
+explorer|a person who goes to unknown places|The ___ found a new road.
+gardener|a person who cares for plants|The ___ waits and looks.
+seed|the small thing a plant grows from|A question is like a ___.
+grow|become bigger|Good habits ___ slowly.
+deep|going far down|The water is very ___ here.
+return|come or go back|I will ___ to this card tomorrow.
+remember|keep in your mind|I ___ his face.
+forget|not keep in your mind|We ___ without practice.
+movement|a change of place or way|One small ___ repeats everywhere.
+unnamed|without a name|The problem is still ___.
+unknown|not known|The writer is ___.
+asleep|not awake|The program works while I am ___.
+topic|the subject of a talk or text|Choose one ___ for today.
+journey|a long trip|Our ___ began with four words.
+thirty|three times ten|Practise for ___ days.
+master|a person with very great skill|A ___ still practises.
+`, `repeat the movement; teach/taught/taught a friend; plant the seed; explore the new topic; follow the question; remember the lesson; continue the journey; correct the old page; water the garden; choose/chose/chosen the next dive; complete the first level; describe the method; practise the sentence; name the problem; explain the card; remove the weeds; begin/began/begun the next level`);
+
+lesson('P', 4, 'Level 2: You Speak First', 'AkEY4emcyKvYRW4Cm2RCrz',
+'This last part belongs to you. Until now, I wrote much, and you read much. Now you speak first. Ten small sentences a day. Say them aloud. Mistakes are welcome here. A sentence becomes yours when you use it.', `
+When does a sentence become yours?|When you use it.
+What are the three rules of ten sentences a day?|Write it yourself, say it aloud, and welcome mistakes.
+What four steps follow your sentence?|What is good, one hint, your repair, and use it again another day.
+Finish it: This morning, I …|Use a past verb. For example: This morning, I made tea.
+Finish it: Yesterday evening, I …|For example: Yesterday evening, I called my friend.
+Finish it: Tomorrow, I will …|For example: Tomorrow, I will finish the first page.
+Finish it: I have not … yet.|For example: I have not eaten yet.
+Finish it: I think … because …|For example: I think we should wait because the road is wet.
+Finish it: I don't know yet, but …|For example: I don't know yet, but I will find out.
+Finish it: If it rains, …|For example: If it rains, we will stay at home.
+Finish it: … Otherwise, …|For example: Call me before six. Otherwise, I will leave.
+What is the past form of go?|went
+What is the past form of make?|made
+What is the past form of see?|saw
+What is the past form of buy?|bought
+What is the past form of come?|came
+What is the past form of think?|thought
+Repair: This morning I make tea.|This morning, I made tea.
+Repair: I am go to the office.|I am going to the office.
+Repair: He told that he will come.|He said that he would come.
+Repair: Did you went there?|Did you go there?
+Say how you feel today, with a reason.|For example: I feel calm today because I slept well.
+Ask a friend about his day.|How was your day?
+Write something for my friend. Make this request clear.|For example: Write a funny birthday message to my friend Arun, under 40 words.
+Say your idea in one small sentence.|Use your own idea: who it helps, and how.
+What is your first small task tomorrow?|Only you can answer. Begin with "Tomorrow, I will …"
+`, `
+morning|the first part of the day|I drink tea in the ___.
+evening|the part of the day after the afternoon|We talk in the ___.
+yesterday|the day before today|I met him ___.
+tomorrow|the day after today|I will call you ___.
+friend|a person you like and know well|My ___ lives near the lake.
+family|parents, children and other relatives|My ___ eats together at night.
+breakfast|the first meal of the day|We had ___ at eight.
+weather|sun, rain, wind and heat|The ___ is nice today.
+early|before the usual time|She woke up ___.
+busy|having much to do|I am ___ until five.
+ready|prepared|Dinner is ___.
+happy|feeling good|I am ___ to see you.
+hungry|wanting food|The children are ___.
+help|do something useful for a person|Can you ___ me, please?
+wait|stay until something happens|Please ___ here for five minutes.
+arrive|reach a place|The train will ___ at ten.
+buy|get something for money|I need to ___ milk.
+bring|carry something to a place|Please ___ your book.
+road|a way for cars and people|The ___ is wet.
+home|the place where you live|I am at ___ now.
+`, `make/made/made the tea; cook the rice; buy/bought/bought the vegetables; clean the room; wash the clothes; pay/paid/paid the bill; meet/met/met my friend; drive/drove/driven the car; eat/ate/eaten my breakfast; drink/drank/drunk the water; close the window; bring/brought/brought the bag; invite the family; watch the film; fix the light; find/found/found the key; open the shop`);
+
+// Turns the lessons into 8,000 cards. Ids stay the same, so saved progress keeps working.
+var SUBJ = ['I','We','They','You'], BOOKS = ['','Begin and Use','Build and Lead','Dive Deep','Your Own Way'];
+var DOUBLE = /^(stop|plan|drop|admit|submit|map|step|slip|run|cut|put|set|split|begin|forget|tap)$/;
+function forms(act) {
+  const i = act.indexOf(' '), f = act.slice(0, i).split('/'), obj = act.slice(i + 1), v = f[0];
+  const dbl = DOUBLE.test(v) ? v + v.slice(-1) : v;
+  const past = f[1] || (/e$/.test(v) ? v + 'd' : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ied' : dbl + 'ed');
+  const pp = f[2] || past;
+  const s = /[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ies' : /(s|x|z|ch|sh|o)$/.test(v) ? v + 'es' : v + 's';
+  const ing = (/[^eoy]e$/.test(v) ? v.slice(0, -1) : dbl) + 'ing';
+  const plural = /s$/.test(obj) && !/(ss|us)$/.test(obj) || /criteria$/.test(obj);
+  return { v, past, pp, s, ing, obj, be: plural ? 'were' : 'was' };
+}
+var up = t => t[0].toUpperCase() + t.slice(1);
+var SPEAK = [
+  (f, S) => ['Say it for yesterday.', `${S} ${f.v} ${f.obj}.`, `Yesterday, ${S === 'I' ? S : S.toLowerCase()} ${f.past} ${f.obj}.`, 'A finished time needs the past form.'],
+  (f, S) => ['Say it for tomorrow.', `${S} ${f.v} ${f.obj}.`, `Tomorrow, ${S === 'I' ? S : S.toLowerCase()} will ${f.v} ${f.obj}.`, 'After will, use the simple verb.'],
+  (f, S) => ['It is still open. Use "not … yet".', `${S} ${f.past} ${f.obj}.`, `${S} have not ${f.pp} ${f.obj} yet.`, 'Yet comes at the end.'],
+  (f, S) => ['It is finished. Use "already".', `${S} ${f.past} ${f.obj}.`, `${S} have already ${f.pp} ${f.obj}.`, 'Already comes after have.'],
+  (f, S, o) => [`Change "I" to "${o.toLowerCase()}".`, `I ${f.v} ${f.obj}.`, `${o} ${f.s} ${f.obj.replace(/^my /, o === 'She' ? 'her ' : 'his ')}.`, 'He, she and it need an s.'],
+  (f, S) => ['Make it negative.', `${S} ${f.past} ${f.obj}.`, `${S} did not ${f.v} ${f.obj}.`, 'After did not, use the simple verb.'],
+  f => ['Make a question.', `You ${f.past} ${f.obj.replace(/^my /, 'your ')}.`, `Did you ${f.v} ${f.obj.replace(/^my /, 'your ')}?`, 'Did carries the past, so the verb stays simple.'],
+  f => ['Ask politely with "Could you …, please?"', `${up(f.v)} ${f.obj}.`, `Could you ${f.v} ${f.obj}, please?`, 'Could you is softer than an order.'],
+  f => ['Finish it: If I have time tomorrow, …', `(${f.v} ${f.obj})`, `If I have time tomorrow, I will ${f.v} ${f.obj}.`, 'A real future: if + now, then will.'],
+  f => ['Only imagine it: If I had more time, …', `(${f.v} ${f.obj})`, `If I had more time, I would ${f.v} ${f.obj}.`, 'Not real now: if + past, then would.'],
+  (f, S) => ['Say that it is happening now.', `${S} ${f.v} ${f.obj}.`, `${S} ${S === 'I' ? 'am' : 'are'} ${f.ing} ${f.obj} now.`, 'Use am or are, and the verb with ing.'],
+  (f, S) => ['Make a promise with "by Friday".', `(${S} … ${f.v} ${f.obj})`, `${S} will ${f.v} ${f.obj} by Friday.`, 'By Friday means on Friday or before.'],
+  f => [`Begin with "${up(f.obj)} …"`, `Someone ${f.past} ${f.obj}.`, `${up(f.obj)} ${f.be} ${f.pp}.`, 'Use this when the person is not important.'],
+  (f, S, o) => f.past === f.v
+    ? ['Find the mistake and repair it.', `${o} ${f.v} ${f.obj} every day.`, `${o} ${f.s} ${f.obj} every day.`, 'He and she need an s.']
+    : ['Find the mistake and repair it.', `${o} did not ${f.past} ${f.obj}.`, `${o} did not ${f.v} ${f.obj}.`, 'After did not, use the simple verb.']
+];
+// A card: id, lesson, kind (idea, word, speak), top line, front, back, note
+var CARDS = [], BEST = [], REST = [];
+LESSONS.forEach((L, li) => {
+  const mk = (n, kind, top, front, back, note) => { const c = { id: L.id + '-' + n, L, kind, top, front, back, note }; CARDS.push(c); return c; };
+  const idea = L.ideas.map(([q, a], i) => mk('i' + i, 'idea', 'Think, then say it.', q, a, ''));
+  const word = L.words.map(([w, m, s], i) => {
+    const full = s.replace('___', w);
+    return [mk(`w${i}g`, 'word', 'Which word is missing?', s.replace('___', '_____') + `\n(${m})`, w, full),
+      mk(`w${i}m`, 'word', 'Which word is it?', up(m) + '.', w, full),
+      mk(`w${i}d`, 'word', 'What does this word mean?', w, up(m) + '.', full),
+      mk(`w${i}s`, 'word', 'Say your own sentence with this word.', w, full, 'This is one example. Yours can be different.')];
+  });
+  const speak = L.acts.map((a, i) => { const f = forms(a); return SPEAK.map((p, k) => {
+    const [t, q, r, note] = p(f, SUBJ[(i + k + li) % 4], (i + li) % 2 ? 'She' : 'He');
+    return mk(`s${i}p${k}`, 'speak', t, q, r, note); }); });
+  // Best cards first: every idea, one card for each word, one for each action.
+  const best = [idea, word.map(w => w[0]), speak.map((s, i) => s[(i * 5 + li) % 14])], used = new Set();
+  for (let i = 0; i < 30; i++) best.forEach(a => a[i] && (BEST.push(a[i]), used.add(a[i])));
+  const later = [word.flatMap((_, i) => word.map((__, j) => word[j][i % 3 + 1])).filter((c, i, a) => a.indexOf(c) === i), []];
+  for (let k = 0; k < 14; k++) speak.forEach((s, i) => later[1].push(s[(i + k) % 14]));
+  later[1] = later[1].filter(c => !used.has(c));
+  let w = 0, s = 0; while (w < later[0].length || s < later[1].length) {
+    if (later[0][w]) REST.push(later[0][w++]); for (let z = 0; z < 4; z++) if (later[1][s]) REST.push(later[1][s++]); }
+});
+var PATH = BEST.concat(REST);
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='ewa-cards-v1',KIND={idea:'Idea',word:'Word',speak:'Speaking'},GAP=[0,1,3,7,16,35,90];
+const byId=new Map(PATH.map(c=>[c.id,c])),name=L=>(/^L/.test(L.id)?'Lesson '+L.id.slice(1)+': ':/^D/.test(L.id)?'Dive '+L.id.slice(1)+': ':'')+L.title;
+const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+// p: card id -> [box, day it comes back, time of the last mark]
+let S={scope:'path',kind:'all',size:20,rate:.88,auto:false,p:{},nd:[0,0]},Q=[],shown=false,last=null,extra=0,view='study',canSave=true;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o.p==='object')S={...S,...o}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{canSave=false}};
+const pool=()=>PATH.filter(c=>(S.kind==='all'||c.kind===S.kind)&&(S.scope==='path'||S.scope===c.L.id||S.scope==='b'+c.L.booklet));
+const newToday=()=>S.nd[0]===today()?S.nd[1]:0;
+function fill(){const t=today(),all=pool(),due=all.filter(c=>S.p[c.id]&&S.p[c.id][1]<=t).sort((a,b)=>S.p[a.id][1]-S.p[b.id][1]).slice(0,60);
+  Q=due.concat(all.filter(c=>!S.p[c.id]).slice(0,Math.max(0,+S.size+extra-newToday()))).map(c=>c.id)}
+// Voice
+const synth=window.speechSynthesis;let run=0;
+const clean=t=>t.replace(/_____/g,' blank ').replace(/…/g,', ').replace(/ \/ /g,', ').replace(/[()"]/g,' ').replace(/\n/g,'. ');
+function voice(){const v=synth.getVoices();return v.find(x=>/en[-_]IN/i.test(x.lang))||v.find(x=>/en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))}
+function say(t,then){if(!synth){then?.();return}const u=new SpeechSynthesisUtterance(clean(t)),v=voice();if(v)u.voice=v;u.lang=v?.lang||'en-IN';u.rate=+S.rate;
+  let once=false;const end=()=>{if(!once){once=true;then?.()}};u.onend=end;u.onerror=end;say.u=u;synth.speak(u)}
+const hush=()=>{run++;synth?.cancel()};
+const front=c=>(c.kind==='idea'?'':c.top+' ')+c.front,back=c=>c.back+(c.kind==='word'?'. '+c.note:'');
+// Study
+const known=()=>Object.values(S.p).filter(x=>x[0]>0).length;
+function draw(){
+  const c=byId.get(Q[0]);$('info').textContent=`${known().toLocaleString('en')} of 8,000 cards known`;
+  $('undo').hidden=!last||!c;$('done').hidden=!!c;$('undo2').hidden=!last;$('ask').hidden=!c||shown;$('mark').hidden=!c||!shown;$('say').hidden=!c||!synth;
+  if(!c){const left=pool().some(x=>!S.p[x.id]);$('top').textContent='Finished for now';$('q').textContent=left?'Good work. Now use one of these sentences with a real person today.':'You have seen every card here. They will come back when it is time.';$('a').textContent=$('n').textContent=$('where').textContent='';$('more').hidden=!left;return}
+  $('top').textContent=c.top;$('q').textContent=c.front;$('a').textContent=shown?c.back:'';$('n').textContent=shown?c.note:'';
+  $('where').textContent=`${Q.length} left today. ${name(c.L)}. ${KIND[c.kind]} card.`;
+}
+function show(){shown=false;draw();const c=byId.get(Q[0]);if(S.auto&&c){hush();say(front(c))}}
+function restart(){fill();last=null;shown=false;draw()}
+$('turn').onclick=()=>{shown=true;draw();if(S.auto){hush();say(back(byId.get(Q[0])))}};
+$('hint').onclick=()=>{const b=byId.get(Q[0]).back,w=b.split(' ');$('n').textContent='Hint: '+(w.length<3?`it begins with "${b[0]}" and has ${b.length} ${/ /.test(b)?'signs':'letters'}.`:w.slice(0,w.length>6?3:2).join(' ')+' …')};
+$('say').onclick=()=>{const c=byId.get(Q[0]);hush();say(shown?back(c):front(c))};
+function mark(ok){const id=Q[0],old=S.p[id];last={id,old,Q:[...Q],nd:[...S.nd]};
+  if(!old)S.nd=[today(),newToday()+1];
+  const box=ok?Math.min((old?old[0]:0)+1,6):0;S.p[id]=[box,today()+GAP[box],Date.now()];Q.shift();if(!ok)Q.splice(Math.min(4,Q.length),0,id);
+  keep();touch(id);show()}
+$('again').onclick=()=>mark(false);$('know').onclick=()=>mark(true);
+$('undo').onclick=$('undo2').onclick=()=>{if(!last)return;const{id,old}=last;S.p[id]=old?[old[0],old[1],Date.now()]:[0,today(),Date.now()];Q=last.Q;S.nd=last.nd;last=null;keep();touch(id);show()};
+$('more').onclick=()=>{extra+=+S.size;fill();show()};
+// Settings
+const opts=(first)=>first+['','Booklet 1','Booklet 2','Booklet 3','Booklet 4'].map((b,i)=>i?`<optgroup label="${b}: ${BOOKS[i]}">${first?`<option value="b${i}">All of ${b}</option>`:''}${LESSONS.filter(L=>L.booklet===i).map(L=>`<option value="${L.id}">${name(L)}</option>`).join('')}</optgroup>`:'').join('');
+$('scope').innerHTML=opts('<option value="path">Best cards first</option>');$('lpick').innerHTML=opts('');
+for(const k of['scope','kind','size','rate']){$(k).value=S[k];$(k).onchange=e=>{S[k]=e.target.value;keep();if(k!=='rate'){extra=k==='size'?0:newToday();restart()}}}
+$('auto').checked=S.auto;$('auto').onchange=e=>{S.auto=e.target.checked;keep();if(!S.auto)hush()};
+// Booklets
+function books(){const n={};for(const id in S.p)if(S.p[id][0]>0){const l=id.split('-')[0];n[l]=(n[l]||0)+1}
+  $('books').innerHTML=[1,2,3,4].map(b=>`<h2>Booklet ${b}: ${BOOKS[b]}</h2>`+LESSONS.filter(L=>L.booklet===b).map(L=>{const t=L.ideas.length+80+238;return`<button class="lesson" data-l="${L.id}"><span>${name(L)}</span><span>${n[L.id]||0} of ${t}</span><i><b style="width:${100*(n[L.id]||0)/t}%"></b></i></button>`}).join('')).join('')}
+$('books').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.scope=b.dataset.l;$('scope').value=S.scope;keep();extra=newToday();restart();go('study')};
+// Listen
+let li=-1,playing=false,LQ=[];
+function lset(){const L=LESSONS.find(x=>x.id===$('lpick').value);LQ=PATH.filter(c=>c.L===L);li=-1;lshow(false)}
+function lshow(ans){const L=LESSONS.find(x=>x.id===$('lpick').value),c=LQ[li];$('ltop').textContent=c?`${li+1} of ${LQ.length}. ${c.top}`:'A short talk';$('lq').textContent=c?c.front:L.say;$('la').textContent=c&&ans?c.back:''}
+function lrun(){hush();const r=run,ok=()=>r===run&&playing,c=LQ[li];lshow(false);
+  const next=ms=>setTimeout(()=>{if(!ok())return;if(li+1>=LQ.length){lstop();return}li++;lrun()},ms);
+  if(!c)return say(LESSONS.find(x=>x.id===$('lpick').value).say,()=>next(900));
+  say(front(c),()=>setTimeout(()=>{if(!ok())return;lshow(true);say(back(c),()=>next(1100))},3200))}
+function lstop(){playing=false;hush();$('lplay').textContent='Play'}
+$('lplay').onclick=()=>{if(playing)return lstop();if(!synth){$('lnote').textContent='This browser has no reading voice. Try the page in Safari or Chrome.';return}playing=true;$('lplay').textContent='Pause';lrun()};
+$('lnext').onclick=()=>{if(li<LQ.length-1)li++;playing?lrun():lshow(false)};$('lpick').onchange=()=>{lstop();lset()};
+// Find
+$('find-q').oninput=e=>{const t=e.target.value.trim().toLowerCase(),out=$('fout');out.textContent='';if(t.length<2){$('fcount').textContent='';return}
+  const r=PATH.filter(c=>(c.front+' '+c.back).toLowerCase().includes(t));$('fcount').textContent=`${r.length.toLocaleString('en')} cards${r.length>40?'. Here are the first 40.':''}`;
+  for(const c of r.slice(0,40)){const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');s.textContent=c.kind==='idea'?c.front:c.top+' '+c.front;p.textContent=c.back+(c.note?'\n'+c.note:'')+'\n'+name(c.L);d.append(s,p);out.append(d)}};
+function go(v){view=v;for(const s of['study','books','listen','find'])$(s).hidden=s!==v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  if(v!=='listen')lstop();if(v==='books')books();if(v==='study')draw();scrollTo(0,0)}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){hush();go(b.dataset.v)}};
+addEventListener('keydown',e=>{if(view!=='study'||/INPUT|SELECT|BUTTON/.test(e.target.tagName)||!Q.length)return;if(e.key===' '){e.preventDefault();if(!shown)$('turn').click()}else if(shown&&e.key==='1')mark(false);else if(shown&&e.key==='2')mark(true)});
+// Backup by hand
+$('cget').onclick=async()=>{const t=JSON.stringify({ewa:1,p:S.p});$('code').value=t;try{await navigator.clipboard.writeText(t);$('cmsg').textContent='Copied. Now paste it into Notes.'}catch{$('code').select();$('cmsg').textContent='Press and hold the code, then choose Copy.'}};
+$('cput').onclick=()=>{let o;try{o=JSON.parse($('code').value)}catch{}if(o?.ewa!==1||typeof o.p!=='object'||!o.p){$('cmsg').textContent='This is not a progress code. Paste the whole code first.';return}
+  const by={};for(const k in o.p){const i=k.indexOf('-');(by[k.slice(0,i)]??={})[k.slice(i+1)]=o.p[k]}for(const l in by)merge(l,by[l]);keep();$('code').value='';restart();$('cmsg').textContent=`Done. ${known().toLocaleString('en')} cards are known.`};
+// Offline copy
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('off').textContent='Ready: the app also opens without internet.'}).catch(()=>{$('off').textContent='No offline copy yet. Open this page once with internet.'});
+else $('off').textContent='This browser cannot keep an offline copy.';
+navigator.storage?.persist?.();
+// Private copy of the progress in the viewer's own account: one record per lesson, newest mark wins.
+let col=null,busy=false;const dirty=new Set();
+const touch=id=>{dirty.add(id.split('-')[0])};
+const part=l=>{const o={};for(const id in S.p)if(id.startsWith(l+'-'))o[id.slice(l.length+1)]=S.p[id];return o};
+const merge=(l,p)=>{let ch=false;for(const k in p||{}){const id=l+'-'+k,v=p[k];if(byId.has(id)&&Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)&&(!S.p[id]||S.p[id][2]<v[2])){S.p[id]=[...v];ch=true}}return ch};
+const status=t=>{$('saved').textContent=t};
+async function flush(){if(!col||busy||!dirty.size)return;busy=true;
+  try{for(const l of[...dirty]){dirty.delete(l);try{const s=await col.doc(l).get();if(s.exists)merge(l,s.data().p);await col.doc(l).set({p:part(l)})}catch(e){dirty.add(l);throw e}}keep();status('Your progress is saved privately in your account.')}
+  catch{status('Your progress is saved in this browser. The account copy will be tried again.')}busy=false}
+async function sync(){status(canSave?'Your progress is saved in this browser.':'This browser is not saving your progress.');
+  try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=db&&user&&await user.id();if(!id)return;
+    const c=db.collection('data/users/'+id),s=await c.get();let ch=false;const seen={};
+    s.docs.forEach(d=>{seen[d.id]=d.data().p||{};if(LESSONS.some(L=>L.id===d.id))ch=merge(d.id,seen[d.id])||ch});
+    for(const k in S.p){const[l,r]=k.split('-');if(!seen[l]?.[r]||seen[l][r][2]<S.p[k][2])dirty.add(l)}
+    col=c;if(ch){keep();if(!shown&&!last)restart();else draw();if(view==='books')books()}status('Your progress is saved privately in your account.');flush()}catch{}}
+setInterval(flush,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();lstop()}});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({view,lp:$('lpick').value,li}));
+const boot=o=>{restart();lset();if(o?.lp&&LESSONS.some(L=>L.id===o.lp)){$('lpick').value=o.lp;lset();li=Math.min(+o.li||0,LQ.length-1);lshow(false)}go(['study','books','listen','find'].includes(o?.view)?o.view:'study');if(window.claude?.use)sync();else status('Your progress is saved in this browser.')};
+hot?.ready?hot.ready(boot):boot(null);
+}
+</script></body></html>
